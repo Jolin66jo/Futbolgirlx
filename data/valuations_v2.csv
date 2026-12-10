@@ -1,0 +1,17 @@
+club_id,published_valuation_usd,published_source,game_estimated_value_usd,confidence,notes
+LA,340000000,Forbes 2026 (Apr),,High,Confirm against forbes.com
+BAY,230000000,Forbes 2026 (Apr),,High,Confirm against forbes.com
+BOS,,,130000000,Low,"Expansion club, no Forbes valuation. Midpoint of the range, not a published figure"
+CHI,144000000,Forbes 2026 (Apr),,High,Confirm against forbes.com
+DEN,,,180000000,Low,"Expansion club, no Forbes valuation. Midpoint of the range, not a published figure"
+NYNJ,190000000,Forbes 2026 (Apr),,High,Confirm against forbes.com
+HOU,146000000,Forbes 2026 (Apr),,High,Confirm against forbes.com
+KC,325000000,Forbes 2026 (Apr),,High,Confirm against forbes.com
+NC,155000000,Forbes 2026 (Apr),,High,Confirm against forbes.com
+ORL,150000000,Forbes 2026 (Apr),,High,Confirm against forbes.com
+POR,205000000,Forbes 2026 (Apr),,High,Confirm against forbes.com
+LOU,140000000,Forbes 2026 (Apr),,High,Confirm against forbes.com
+SD,225000000,Forbes 2026 (Apr),,High,Confirm against forbes.com
+SEA,195000000,Forbes 2026 (Apr),,High,Confirm against forbes.com
+UTA,142000000,Forbes 2026 (Apr),,High,Confirm against forbes.com
+WAS,215000000,Forbes 2026 (Apr),,High,Confirm against forbes.com

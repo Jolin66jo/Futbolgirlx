@@ -1,0 +1,756 @@
+{
+  "clubs": [
+    {
+      "id": "LA",
+      "city": "Los Angeles CA",
+      "stadium": "BMO Stadium",
+      "cap": 22000,
+      "founded": 2020,
+      "att": 15851,
+      "shirt": "DoorDash",
+      "price": 34,
+      "floatShares": 10000000,
+      "published": 340000000,
+      "seasons": [
+        {
+          "s": 2024,
+          "played": 26,
+          "w": 7,
+          "d": 6,
+          "l": 13,
+          "gf": 29,
+          "ga": 42,
+          "pts": 24,
+          "rank": 12,
+          "po": "DNQ"
+        },
+        {
+          "s": 2025,
+          "played": 26,
+          "w": 7,
+          "d": 6,
+          "l": 13,
+          "gf": 31,
+          "ga": 41,
+          "pts": 27,
+          "rank": 11,
+          "po": "DNQ"
+        },
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 15,
+          "d": 7,
+          "l": 8,
+          "gf": 54,
+          "ga": 32,
+          "pts": 52,
+          "rank": 5,
+          "po": "Quarterfinal"
+        }
+      ]
+    },
+    {
+      "id": "BAY",
+      "city": "San Jose CA",
+      "stadium": "PayPal Park",
+      "cap": 18000,
+      "founded": 2023,
+      "att": 12126,
+      "shirt": "Sutter Health",
+      "price": 23,
+      "floatShares": 10000000,
+      "published": 230000000,
+      "seasons": [
+        {
+          "s": 2024,
+          "played": 26,
+          "w": 11,
+          "d": 1,
+          "l": 14,
+          "gf": 31,
+          "ga": 41,
+          "pts": 34,
+          "rank": 7,
+          "po": "Quarterfinal"
+        },
+        {
+          "s": 2025,
+          "played": 26,
+          "w": 4,
+          "d": 8,
+          "l": 14,
+          "gf": 26,
+          "ga": 41,
+          "pts": 20,
+          "rank": 13,
+          "po": "DNQ"
+        },
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 7,
+          "d": 6,
+          "l": 17,
+          "gf": 30,
+          "ga": 47,
+          "pts": 27,
+          "rank": 14,
+          "po": "DNQ"
+        }
+      ]
+    },
+    {
+      "id": "BOS",
+      "city": "Foxborough / Pawtucket (Greater Boston)",
+      "stadium": "Gillette Stadium",
+      "cap": 20000,
+      "founded": 2023,
+      "att": 10809,
+      "shirt": "TJ Maxx",
+      "price": 13,
+      "floatShares": 10000000,
+      "published": null,
+      "seasons": [
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 9,
+          "d": 6,
+          "l": 15,
+          "gf": 41,
+          "ga": 53,
+          "pts": 33,
+          "rank": 13,
+          "po": "DNQ"
+        }
+      ]
+    },
+    {
+      "id": "CHI",
+      "city": "Evanston IL",
+      "stadium": "Martin Stadium",
+      "cap": 12023,
+      "founded": 2006,
+      "att": 4552,
+      "shirt": "Wintrust",
+      "price": 14.4,
+      "floatShares": 10000000,
+      "published": 144000000,
+      "seasons": [
+        {
+          "s": 2024,
+          "played": 26,
+          "w": 10,
+          "d": 2,
+          "l": 14,
+          "gf": 31,
+          "ga": 38,
+          "pts": 32,
+          "rank": 8,
+          "po": "Quarterfinal"
+        },
+        {
+          "s": 2025,
+          "played": 26,
+          "w": 3,
+          "d": 11,
+          "l": 12,
+          "gf": 32,
+          "ga": 54,
+          "pts": 20,
+          "rank": 14,
+          "po": "DNQ"
+        },
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 5,
+          "d": 2,
+          "l": 23,
+          "gf": 17,
+          "ga": 71,
+          "pts": 17,
+          "rank": 16,
+          "po": "DNQ"
+        }
+      ]
+    },
+    {
+      "id": "DEN",
+      "city": "Centennial CO",
+      "stadium": "Centennial Stadium",
+      "cap": 12000,
+      "founded": 2025,
+      "att": 16690,
+      "shirt": "None",
+      "price": 18,
+      "floatShares": 10000000,
+      "published": null,
+      "seasons": [
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 11,
+          "d": 8,
+          "l": 11,
+          "gf": 53,
+          "ga": 42,
+          "pts": 41,
+          "rank": 10,
+          "po": "DNQ"
+        }
+      ]
+    },
+    {
+      "id": "NYNJ",
+      "city": "Harrison NJ",
+      "stadium": "Sports Illustrated Stadium",
+      "cap": 25000,
+      "founded": 2006,
+      "att": 10943,
+      "shirt": "CarMax",
+      "price": 19,
+      "floatShares": 10000000,
+      "published": 190000000,
+      "seasons": [
+        {
+          "s": 2024,
+          "played": 26,
+          "w": 17,
+          "d": 5,
+          "l": 4,
+          "gf": 41,
+          "ga": 20,
+          "pts": 56,
+          "rank": 3,
+          "po": "Semifinal"
+        },
+        {
+          "s": 2025,
+          "played": 26,
+          "w": 9,
+          "d": 9,
+          "l": 8,
+          "gf": 35,
+          "ga": 25,
+          "pts": 36,
+          "rank": 8,
+          "po": "Champion"
+        },
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 18,
+          "d": 7,
+          "l": 5,
+          "gf": 39,
+          "ga": 23,
+          "pts": 61,
+          "rank": 1,
+          "po": "Semifinal"
+        }
+      ]
+    },
+    {
+      "id": "HOU",
+      "city": "Houston TX",
+      "stadium": "Shell Energy Stadium",
+      "cap": 7000,
+      "founded": 2013,
+      "att": 6917,
+      "shirt": "MD Anderson Cancer Center",
+      "price": 14.6,
+      "floatShares": 10000000,
+      "published": 146000000,
+      "seasons": [
+        {
+          "s": 2024,
+          "played": 26,
+          "w": 5,
+          "d": 5,
+          "l": 16,
+          "gf": 20,
+          "ga": 42,
+          "pts": 20,
+          "rank": 14,
+          "po": "DNQ"
+        },
+        {
+          "s": 2025,
+          "played": 26,
+          "w": 8,
+          "d": 6,
+          "l": 12,
+          "gf": 27,
+          "ga": 39,
+          "pts": 30,
+          "rank": 10,
+          "po": "DNQ"
+        },
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 9,
+          "d": 6,
+          "l": 15,
+          "gf": 38,
+          "ga": 44,
+          "pts": 33,
+          "rank": 12,
+          "po": "DNQ"
+        }
+      ]
+    },
+    {
+      "id": "KC",
+      "city": "Kansas City MO",
+      "stadium": "CPKC Stadium",
+      "cap": 11500,
+      "founded": 2020,
+      "att": 11933,
+      "shirt": "United Way of Greater Kansas City",
+      "price": 32.5,
+      "floatShares": 10000000,
+      "published": 325000000,
+      "seasons": [
+        {
+          "s": 2024,
+          "played": 26,
+          "w": 16,
+          "d": 7,
+          "l": 3,
+          "gf": 57,
+          "ga": 31,
+          "pts": 55,
+          "rank": 4,
+          "po": "Semifinal"
+        },
+        {
+          "s": 2025,
+          "played": 26,
+          "w": 21,
+          "d": 2,
+          "l": 3,
+          "gf": 49,
+          "ga": 13,
+          "pts": 65,
+          "rank": 1,
+          "po": "Quarterfinal"
+        },
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 16,
+          "d": 5,
+          "l": 9,
+          "gf": 54,
+          "ga": 39,
+          "pts": 53,
+          "rank": 4,
+          "po": "Final (pending)"
+        }
+      ]
+    },
+    {
+      "id": "NC",
+      "city": "Cary NC",
+      "stadium": "First Horizon Stadium at WakeMed Soccer Park",
+      "cap": 10000,
+      "founded": 2017,
+      "att": 8364,
+      "shirt": "Merz Aesthetics",
+      "price": 15.5,
+      "floatShares": 10000000,
+      "published": 155000000,
+      "seasons": [
+        {
+          "s": 2024,
+          "played": 26,
+          "w": 12,
+          "d": 3,
+          "l": 11,
+          "gf": 34,
+          "ga": 28,
+          "pts": 39,
+          "rank": 5,
+          "po": "Quarterfinal"
+        },
+        {
+          "s": 2025,
+          "played": 26,
+          "w": 9,
+          "d": 8,
+          "l": 9,
+          "gf": 37,
+          "ga": 39,
+          "pts": 35,
+          "rank": 9,
+          "po": "DNQ"
+        },
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 14,
+          "d": 3,
+          "l": 13,
+          "gf": 52,
+          "ga": 42,
+          "pts": 45,
+          "rank": 9,
+          "po": "DNQ"
+        }
+      ]
+    },
+    {
+      "id": "ORL",
+      "city": "Orlando FL",
+      "stadium": "Inter&Co Stadium",
+      "cap": 25500,
+      "founded": 2015,
+      "att": 8249,
+      "shirt": "Orlando Health",
+      "price": 15,
+      "floatShares": 10000000,
+      "published": 150000000,
+      "seasons": [
+        {
+          "s": 2024,
+          "played": 26,
+          "w": 18,
+          "d": 6,
+          "l": 2,
+          "gf": 46,
+          "ga": 20,
+          "pts": 60,
+          "rank": 1,
+          "po": "Champion"
+        },
+        {
+          "s": 2025,
+          "played": 26,
+          "w": 11,
+          "d": 7,
+          "l": 8,
+          "gf": 33,
+          "ga": 27,
+          "pts": 40,
+          "rank": 4,
+          "po": "Semifinal"
+        },
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 11,
+          "d": 3,
+          "l": 16,
+          "gf": 39,
+          "ga": 47,
+          "pts": 36,
+          "rank": 11,
+          "po": "DNQ"
+        }
+      ]
+    },
+    {
+      "id": "POR",
+      "city": "Portland OR",
+      "stadium": "Providence Park",
+      "cap": 25218,
+      "founded": 2012,
+      "att": 19073,
+      "shirt": "ring",
+      "price": 20.5,
+      "floatShares": 10000000,
+      "published": 205000000,
+      "seasons": [
+        {
+          "s": 2024,
+          "played": 26,
+          "w": 10,
+          "d": 4,
+          "l": 12,
+          "gf": 37,
+          "ga": 35,
+          "pts": 34,
+          "rank": 6,
+          "po": "Quarterfinal"
+        },
+        {
+          "s": 2025,
+          "played": 26,
+          "w": 11,
+          "d": 7,
+          "l": 8,
+          "gf": 36,
+          "ga": 29,
+          "pts": 40,
+          "rank": 3,
+          "po": "Semifinal"
+        },
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 14,
+          "d": 8,
+          "l": 8,
+          "gf": 50,
+          "ga": 41,
+          "pts": 50,
+          "rank": 6,
+          "po": "Quarterfinal"
+        }
+      ]
+    },
+    {
+      "id": "LOU",
+      "city": "Louisville KY",
+      "stadium": "Lynn Family Stadium",
+      "cap": 11700,
+      "founded": 2019,
+      "att": 5454,
+      "shirt": "GE Appliances",
+      "price": 14,
+      "floatShares": 10000000,
+      "published": 140000000,
+      "seasons": [
+        {
+          "s": 2024,
+          "played": 26,
+          "w": 7,
+          "d": 7,
+          "l": 12,
+          "gf": 33,
+          "ga": 39,
+          "pts": 28,
+          "rank": 9,
+          "po": "DNQ"
+        },
+        {
+          "s": 2025,
+          "played": 26,
+          "w": 10,
+          "d": 7,
+          "l": 9,
+          "gf": 35,
+          "ga": 38,
+          "pts": 37,
+          "rank": 7,
+          "po": "Quarterfinal"
+        },
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 7,
+          "d": 3,
+          "l": 20,
+          "gf": 38,
+          "ga": 62,
+          "pts": 24,
+          "rank": 15,
+          "po": "DNQ"
+        }
+      ]
+    },
+    {
+      "id": "SD",
+      "city": "San Diego CA",
+      "stadium": "Snapdragon Stadium",
+      "cap": 35000,
+      "founded": 2021,
+      "att": 12284,
+      "shirt": "Kaiser Permanente",
+      "price": 22.5,
+      "floatShares": 10000000,
+      "published": 225000000,
+      "seasons": [
+        {
+          "s": 2024,
+          "played": 26,
+          "w": 6,
+          "d": 7,
+          "l": 13,
+          "gf": 24,
+          "ga": 35,
+          "pts": 25,
+          "rank": 10,
+          "po": "DNQ"
+        },
+        {
+          "s": 2025,
+          "played": 26,
+          "w": 10,
+          "d": 7,
+          "l": 9,
+          "gf": 41,
+          "ga": 34,
+          "pts": 37,
+          "rank": 6,
+          "po": "Quarterfinal"
+        },
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 18,
+          "d": 4,
+          "l": 8,
+          "gf": 45,
+          "ga": 31,
+          "pts": 58,
+          "rank": 2,
+          "po": "Quarterfinal"
+        }
+      ]
+    },
+    {
+      "id": "SEA",
+      "city": "Seattle WA",
+      "stadium": "Lumen Field",
+      "cap": 10000,
+      "founded": 2012,
+      "att": 7863,
+      "shirt": "Trupanion",
+      "price": 19.5,
+      "floatShares": 10000000,
+      "published": 195000000,
+      "seasons": [
+        {
+          "s": 2024,
+          "played": 26,
+          "w": 6,
+          "d": 5,
+          "l": 15,
+          "gf": 27,
+          "ga": 44,
+          "pts": 23,
+          "rank": 13,
+          "po": "DNQ"
+        },
+        {
+          "s": 2025,
+          "played": 26,
+          "w": 10,
+          "d": 9,
+          "l": 7,
+          "gf": 32,
+          "ga": 29,
+          "pts": 39,
+          "rank": 5,
+          "po": "Quarterfinal"
+        },
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 14,
+          "d": 5,
+          "l": 11,
+          "gf": 37,
+          "ga": 33,
+          "pts": 47,
+          "rank": 8,
+          "po": "Quarterfinal"
+        }
+      ]
+    },
+    {
+      "id": "UTA",
+      "city": "Sandy UT",
+      "stadium": "America First Field",
+      "cap": 20213,
+      "founded": 2017,
+      "att": 9327,
+      "shirt": "America First Credit Union",
+      "price": 14.2,
+      "floatShares": 10000000,
+      "published": 142000000,
+      "seasons": [
+        {
+          "s": 2024,
+          "played": 26,
+          "w": 7,
+          "d": 4,
+          "l": 15,
+          "gf": 22,
+          "ga": 40,
+          "pts": 25,
+          "rank": 11,
+          "po": "DNQ"
+        },
+        {
+          "s": 2025,
+          "played": 26,
+          "w": 6,
+          "d": 7,
+          "l": 13,
+          "gf": 28,
+          "ga": 42,
+          "pts": 25,
+          "rank": 12,
+          "po": "DNQ"
+        },
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 14,
+          "d": 5,
+          "l": 11,
+          "gf": 44,
+          "ga": 39,
+          "pts": 47,
+          "rank": 7,
+          "po": "Semifinal"
+        }
+      ]
+    },
+    {
+      "id": "WAS",
+      "city": "Washington DC",
+      "stadium": "Audi Field",
+      "cap": 20000,
+      "founded": 2012,
+      "att": 16260,
+      "shirt": "CVS Health",
+      "price": 21.5,
+      "floatShares": 10000000,
+      "published": 215000000,
+      "seasons": [
+        {
+          "s": 2024,
+          "played": 26,
+          "w": 18,
+          "d": 2,
+          "l": 6,
+          "gf": 51,
+          "ga": 28,
+          "pts": 56,
+          "rank": 2,
+          "po": "Runner-up"
+        },
+        {
+          "s": 2025,
+          "played": 26,
+          "w": 12,
+          "d": 8,
+          "l": 6,
+          "gf": 42,
+          "ga": 33,
+          "pts": 44,
+          "rank": 2,
+          "po": "Runner-up"
+        },
+        {
+          "s": 2026,
+          "played": 30,
+          "w": 17,
+          "d": 4,
+          "l": 9,
+          "gf": 43,
+          "ga": 28,
+          "pts": 55,
+          "rank": 3,
+          "po": "Final (pending)"
+        }
+      ]
+    }
+  ]
+}

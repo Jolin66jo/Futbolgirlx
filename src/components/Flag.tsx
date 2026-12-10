@@ -1,6 +1,6 @@
 // Country flags — inline SVG so they render on all platforms (including iOS,
 // which blocks flag emoji). Each flag is a simple but accurate rendition.
-// Supports the 9 country codes used by the app's leagues.
+// Supports the country codes used by the app's leagues.
 
 import type { CountryCode } from '../types';
 
@@ -66,6 +66,35 @@ const flags: Record<CountryCode, React.ReactNode> = {
       <rect width="60" height="40" fill="#c60b1e" />
       <rect y="10" width="60" height="20" fill="#ffc400" />
       <circle cx="30" cy="20" r="4" fill="#c60b1e" opacity="0.6" />
+    </svg>
+  ),
+  // France — blue, white and red vertical tricolor
+  fr: (
+    <svg viewBox="0 0 60 40" className="w-full h-full">
+      <rect width="20" height="40" fill="#002395" />
+      <rect x="20" width="20" height="40" fill="#fff" />
+      <rect x="40" width="20" height="40" fill="#ed2939" />
+    </svg>
+  ),
+  // Brazil — green/yellow/blue
+  br: (
+    <svg viewBox="0 0 60 40" className="w-full h-full">
+      <rect width="60" height="40" fill="#009c3b" />
+      <path d="M30 5 L55 20 L30 35 L5 20 Z" fill="#ffdf00" />
+      <circle cx="30" cy="20" r="7" fill="#002776" />
+    </svg>
+  ),
+  // Australia — blue field with Union Jack and Commonwealth Star
+  au: (
+    <svg viewBox="0 0 60 40" className="w-full h-full">
+      <rect width="60" height="40" fill="#00008B" />
+      <path d="M0 0 L24 16 M24 0 L0 16" stroke="#fff" strokeWidth="3" />
+      <path d="M12 0 V16 M0 8 H24" stroke="#fff" strokeWidth="5" />
+      <path d="M12 0 V16 M0 8 H24" stroke="#c8102e" strokeWidth="2" />
+      <circle cx="43" cy="12" r="2" fill="#fff" />
+      <circle cx="50" cy="25" r="2" fill="#fff" />
+      <circle cx="35" cy="29" r="2" fill="#fff" />
+      <circle cx="22" cy="29" r="2.5" fill="#fff" />
     </svg>
   ),
   // Canada — red/white/red vertical with maple leaf

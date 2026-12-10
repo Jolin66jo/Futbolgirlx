@@ -1,6 +1,8 @@
 // Small UI primitives.
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Info } from 'lucide-react';
+import { GLOSSARY, type GlossaryId } from '../data/glossary';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline' | 'success';
 type Size = 'sm' | 'md' | 'lg';
@@ -70,6 +72,27 @@ export function ChangePill({ value, className = '' }: { value: number; className
   return (
     <span className={`tabular inline-flex items-center gap-0.5 rounded-lg px-1.5 py-0.5 text-xs font-bold ${up ? 'bg-success-100 text-success-700 dark:bg-success-500/15 dark:text-success-400' : 'bg-error-100 text-error-700 dark:bg-error-500/15 dark:text-error-400'} ${className}`}>
       {up ? '▲' : '▼'} {Math.abs(value).toFixed(2)}%
+    </span>
+  );
+}
+
+export function InfoTip({ id }: { id: GlossaryId }) {
+  const text = GLOSSARY[id].text;
+  return (
+    <span className="group relative inline-flex align-middle">
+      <button
+        type="button"
+        aria-label={`Information about ${id.replace(/_/g, ' ')}: ${text}`}
+        className="tap tap-scale rounded-full text-ink-400 hover:text-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500"
+      >
+        <Info size={14} />
+      </button>
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-52 -translate-x-1/2 rounded-lg bg-ink-900 px-2.5 py-2 text-left text-xs font-normal leading-relaxed text-white shadow-card group-hover:block group-focus-within:block"
+      >
+        {text}
+      </span>
     </span>
   );
 }

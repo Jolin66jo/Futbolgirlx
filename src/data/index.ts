@@ -9,11 +9,11 @@ import { USE_MOCK_DATA } from '../config';
 import {
   mockClubsForLeague, MOCK_CLUBS, MOCK_CLUBS_BY_ID, MOCK_ANALYTICS,
   MOCK_PLAYERS, MOCK_PLAYERS_BY_ID, mockPlayersForClub,
-  LEAGUES as MOCK_LEAGUES,
+  LEAGUES as MOCK_LEAGUES, leaguesForClubLeagueIds,
 } from './mockData';
 
 export interface DataService {
-  listLeagues(): Promise<League[]>;
+  listLeagues(availableLeagueIds?: Iterable<string>): Promise<League[]>;
   listClubs(leagueId: string): Promise<Club[]>;
   getClub(clubId: string): Promise<Club | null>;
   listPlayers(clubId: string): Promise<Player[]>;
@@ -26,13 +26,15 @@ export interface DataService {
 // ---- Mock provider ------------------------------------------------------------
 
 const MockProvider: DataService = {
-  async listLeagues() { return MOCK_LEAGUES; },
+  async listLeagues(availableLeagueIds) {
+    return availableLeagueIds ? leaguesForClubLeagueIds(availableLeagueIds) : MOCK_LEAGUES;
+  },
   async listClubs(leagueId) { return mockClubsForLeague(leagueId as League['id']); },
   async getClub(clubId) { return MOCK_CLUBS_BY_ID[clubId] ?? null; },
   async listPlayers(clubId) { return mockPlayersForClub(clubId); },
   async getPlayer(playerId) { return MOCK_PLAYERS_BY_ID[playerId] ?? null; },
   async getAnalytics(clubId) { return MOCK_ANALYTICS[clubId] ?? null; },
-  async getBuzz(_entity) {
+  async getBuzz() {
     return 'Buzz is generated locally in mock mode. Connect DeepSeek for live narrative.';
   },
 };
@@ -41,30 +43,30 @@ const MockProvider: DataService = {
 // Keys are empty stubs for now. Swap the implementation bodies when keys are set.
 
 const LiveProvider: DataService = {
-  async listLeagues() {
-    // TODO: fetch NWSL from API-Football `/leagues`. Map to League; hardcode gating.
-    return MOCK_LEAGUES;
+  async listLeagues(availableLeagueIds) {
+    // League access follows the clubs actually supplied by the active data source.
+    return availableLeagueIds ? leaguesForClubLeagueIds(availableLeagueIds) : MOCK_LEAGUES;
   },
-  async listClubs(_leagueId) {
+  async listClubs() {
     // TODO: teams + standings + fixtures from API-Football; buzz from DeepSeek.
     return [];
   },
-  async getClub(_clubId) {
+  async getClub() {
     // TODO: assemble a single Club from API-Football + DeepSeek.
     return null;
   },
-  async listPlayers(_clubId) {
+  async listPlayers() {
     // TODO: API-Football `/players?team=...&season=...` -> Player markets.
     return [];
   },
-  async getPlayer(_playerId) {
+  async getPlayer() {
     return null;
   },
-  async getAnalytics(_clubId) {
+  async getAnalytics() {
     // TODO: backfill from the Python script output (Prompt 11) stored in Supabase.
     return null;
   },
-  async getBuzz(_entity) {
+  async getBuzz() {
     // TODO: POST to DeepSeek chat completions with a fan-interest prompt.
     return 'Live buzz unavailable until DeepSeek API key is configured.';
   },
@@ -73,3 +75,7 @@ const LiveProvider: DataService = {
 export const dataService: DataService = USE_MOCK_DATA ? MockProvider : LiveProvider;
 
 export { MOCK_CLUBS, MOCK_CLUBS_BY_ID, MOCK_PLAYERS, MOCK_ANALYTICS };
+export { NWSL_CLUBS, NWSL_CLUBS_BY_ID, NWSL_PLAYERS } from './nwslData';
+export { WSL_CLUBS } from './wslData';
+export { LIGAF_CLUBS, LIGAF_CLUBS_BY_ID } from './ligaFData';
+export { PREMIERE_LIGUE_CLUBS, PREMIERE_LIGUE_CLUBS_BY_ID } from './premiereLigueData';

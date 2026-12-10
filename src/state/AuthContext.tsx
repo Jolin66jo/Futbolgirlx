@@ -1,0 +1,131 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { USE_SUPABASE } from '../config';
+import { getSupabaseClient } from '../lib/supabase';
+
+interface AuthState {
+  session: Session | null;
+  user: Session['user'] | null;
+  displayName: string | null;
+  loading: boolean;
+  error: string | null;
+  signUp: (email: string, password: string) => Promise<boolean>;
+  signIn: (email: string, password: string) => Promise<void>;
+  signInWithGitHub: () => Promise<void>;
+  signOut: () => Promise<void>;
+}
+
+const AuthCtx = createContext<AuthState | null>(null);
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [displayName, setDisplayName] = useState<string | null>(null);
+  const [loading, setLoading] = useState(USE_SUPABASE);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!USE_SUPABASE) {
+      setLoading(false);
+      return;
+    }
+
+    let supabase: ReturnType<typeof getSupabaseClient>;
+    try {
+      supabase = getSupabaseClient();
+    } catch (clientError) {
+      setError(messageOf(clientError));
+      setLoading(false);
+      return;
+    }
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      setError(null);
+    });
+
+    void supabase.auth.getSession().then(({ data, error: sessionError }) => {
+      if (sessionError) throw sessionError;
+      setSession(data.session);
+    }).catch((sessionError: unknown) => {
+      setError(messageOf(sessionError));
+    }).finally(() => setLoading(false));
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!USE_SUPABASE || !session?.user.id) {
+      setDisplayName(null);
+      return;
+    }
+
+    let active = true;
+    void (async () => {
+      try {
+        const { data, error: profileError } = await getSupabaseClient()
+          .from('profiles')
+          .select('display_name')
+          .eq('id', session.user.id)
+          .maybeSingle();
+        if (profileError) throw profileError;
+        if (active) setDisplayName(data?.display_name ?? null);
+      } catch (profileError) {
+        if (active) setError(messageOf(profileError));
+      }
+    })();
+
+    return () => { active = false; };
+  }, [session?.user.id]);
+
+  async function signUp(email: string, password: string): Promise<boolean> {
+    if (!USE_SUPABASE) throw new Error('Supabase authentication is disabled.');
+    const { data, error: signUpError } = await getSupabaseClient().auth.signUp({ email, password });
+    if (signUpError) throw signUpError;
+    return Boolean(data.session);
+  }
+
+  async function signIn(email: string, password: string): Promise<void> {
+    if (!USE_SUPABASE) throw new Error('Supabase authentication is disabled.');
+    const { error: signInError } = await getSupabaseClient().auth.signInWithPassword({ email, password });
+    if (signInError) throw signInError;
+  }
+
+  async function signInWithGitHub(): Promise<void> {
+    if (!USE_SUPABASE) throw new Error('Supabase authentication is disabled.');
+    const { error: signInError } = await getSupabaseClient().auth.signInWithOAuth({
+      provider: 'github',
+      options: { redirectTo: window.location.origin },
+    });
+    if (signInError) throw signInError;
+  }
+
+  async function signOut(): Promise<void> {
+    if (!USE_SUPABASE) return;
+    const { error: signOutError } = await getSupabaseClient().auth.signOut();
+    if (signOutError) throw signOutError;
+  }
+
+  const value = useMemo<AuthState>(() => ({
+    session,
+    user: session?.user ?? null,
+    displayName,
+    loading,
+    error,
+    signUp,
+    signIn,
+    signInWithGitHub,
+    signOut,
+  }), [session, displayName, loading, error]);
+
+  return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useAuth(): AuthState {
+  const context = useContext(AuthCtx);
+  if (!context) throw new Error('useAuth must be used inside <AuthProvider>');
+  return context;
+}

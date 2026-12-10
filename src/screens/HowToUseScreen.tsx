@@ -1,20 +1,68 @@
 // How to Use (Section 6 of the spec).
 
-import { Search, ArrowUpCircle, ArrowDownCircle, TrendingUp, Wallet, Info } from 'lucide-react';
+import { useState } from 'react';
+import {
+  ArrowDownCircle,
+  ArrowLeftRight,
+  ArrowUpCircle,
+  BarChart3,
+  ClipboardCheck,
+  Gift,
+  Layers,
+  Search,
+  Settings,
+  SlidersHorizontal,
+  Tag,
+  TrendingUp,
+  Trophy,
+  Users,
+  Wallet,
+  BellRing,
+  ShoppingBag,
+  Info,
+  type LucideIcon,
+} from 'lucide-react';
 import { ContentPage, Section, P, UL, LI } from './ContentPage';
+import { GLOSSARY } from '../data/glossary';
+import type { GlossaryId, GlossaryLevel } from '../data/glossary';
+
+const glossaryIcons: Record<GlossaryId, LucideIcon> = {
+  valuation: BarChart3,
+  demand: Users,
+  float: Layers,
+  price_impact: ArrowLeftRight,
+  league_position: Trophy,
+  order_preview: ClipboardCheck,
+  estimated_fill: Tag,
+  spread_cost: ArrowLeftRight,
+  position_size: SlidersHorizontal,
+  cost_basis: Wallet,
+  realized_pl: TrendingUp,
+  bailout_packs: Gift,
+  paid_feature: ShoppingBag,
+  price_orders: BellRing,
+  advanced_mode: Settings,
+};
 
 export function HowToUseScreen() {
+  const [glossaryLevel, setGlossaryLevel] = useState<GlossaryLevel>('basic');
+  const glossaryEntries = (Object.entries(GLOSSARY) as [GlossaryId, (typeof GLOSSARY)[GlossaryId]][])
+    .filter(([, entry]) => entry.level === glossaryLevel);
+
   return (
     <ContentPage title="How to Use" subtitle="From signup to your first trade">
       <Section>
         <P>
-          Here's the 60-second version of how futbolgirlx works, from the moment you open the app to your first trade.
+          Here's the 60-second version of how Futfex works, from the moment you open the app to your first trade.
+        </P>
+        <P>
+          Trading uses virtual shares and virtual currency. Optional game features may have GBP prices; purchases cannot be withdrawn or exchanged for cash.
         </P>
       </Section>
 
       <Section title="1. Pick a league">
         <P>
-          After the quick walkthrough you'll land on the league picker. The NWSL is live now; other leagues are marked "Coming Soon." Tap the NWSL to enter.
+          Choose a league to browse and trade its clubs. The NWSL, WSL, and Damallsvenskan markets are available now.
         </P>
       </Section>
 
@@ -33,16 +81,18 @@ export function HowToUseScreen() {
         </P>
         <UL>
           <LI>A 30-day price history chart.</LI>
-          <LI>A "shares available" bar showing how many of the club's limited shares are left \u2014 the fewer left, the higher the price.</LI>
-          <LI>Upcoming fixtures and a short list of key players.</LI>
+          <LI>A "shares available" bar showing how many shares from the club's total float remain available.</LI>
+          <LI>The FXD value of shares held by players and how it relates to supply depth.</LI>
+          <LI>Upcoming fixtures and club information.</LI>
           <LI>A fan buzz index.</LI>
+          <LI>The valuation label: "Forbes 2026" for published figures or "Futfex valuation" for other estimates.</LI>
           <LI><Info size={14} className="inline mr-1.5 text-primary-500" />The "How is this valued?" button explains exactly how the price is calculated.</LI>
         </UL>
       </Section>
 
       <Section title="4. Buy shares">
         <P>
-          Tap <span className="inline-flex items-center gap-1 font-semibold text-success-600"><ArrowUpCircle size={14} /> Buy</span> at the bottom. Enter a dollar amount \u2014 you'll see the number of shares that buys at the current price, plus the estimated new price after your order. Confirm to execute. Your cash balance drops and the shares land in your portfolio.
+          Tap <span className="inline-flex items-center gap-1 font-semibold text-success-600"><ArrowUpCircle size={14} /> Buy</span> at the bottom and enter a share count. Advanced mode also lets you size a trade by FXD amount and review estimates before confirming. Your cash balance drops and the shares land in your portfolio.
         </P>
       </Section>
 
@@ -52,27 +102,74 @@ export function HowToUseScreen() {
         </P>
       </Section>
 
-      <Section title="6. Watch scarcity move the price">
+      <Section title="6. Set a price order">
         <P>
-          Every club has a fixed number of shares. As shares sell out, the price automatically rises \u2014 up to 2.5x the base. So getting in early on a popular club, before everyone else buys, is where the gains come from.
+          On a club page, use Order to create a limit buy, limit sell, or stop-loss sell. You can also search for a club and manage open orders from your profile. Open orders reserve the required virtual currency or shares until they fill or are cancelled.
+        </P>
+        <P>
+          Orders are checked on market ticks. Limit buys respect the ask target and limit sells respect the bid target after the spread. Stop-loss sells activate at or below the stop and may fill below it. An order may fail if its required balance or shares are unavailable.
+        </P>
+      </Section>
+
+      <Section title="7. Feature Store">
+        <P>
+          The Store lists optional GBP-priced FXD packs and game features. Checkout is not active yet; no purchases can be made from the current app version.
+        </P>
+      </Section>
+
+      <Section title="8. Why prices move">
+        <P>
+          The valuation glossary explains the starting price estimate and its source. Final league position sets the base price level; the FXD value of shares players hold raises or lowers it; trades move it straight away; small random moves happen each minute. Supply depth is measured in FXD, so equal value moves every club by the same percentage.
         </P>
         <UL>
-          <LI><TrendingUp size={14} className="inline mr-1.5 text-primary-500" />Buying reduces available shares → price goes up.</LI>
-          <LI>Selling returns shares → price comes back down.</LI>
+          <LI><TrendingUp size={14} className="inline mr-1.5 text-primary-500" />Bigger orders move the price more, up to 5% per trade.</LI>
+          <LI>Prices can move up or down; there is no guaranteed outcome.</LI>
         </UL>
+      </Section>
+
+      <Section title="Glossary">
+        <div role="radiogroup" aria-label="Glossary level" className="mb-3 grid grid-cols-2 gap-2">
+          {(['basic', 'advanced'] as const).map((level) => (
+            <button
+              key={level}
+              type="button"
+              role="radio"
+              aria-checked={glossaryLevel === level}
+              onClick={() => setGlossaryLevel(level)}
+              className={`tap tap-scale min-h-11 rounded-xl text-sm font-semibold ${glossaryLevel === level ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300' : 'bg-ink-100 text-ink-500 dark:bg-ink-800 dark:text-ink-300'}`}
+            >
+              {level === 'basic' ? 'Basic' : 'Advanced'}
+            </button>
+          ))}
+        </div>
+        <dl className="space-y-3">
+          {glossaryEntries.map(([term, entry]) => {
+            const Icon = glossaryIcons[term];
+            return (
+              <div key={term} className="card p-3 flex items-start gap-3">
+                <span className="w-9 h-9 shrink-0 rounded-xl bg-primary-100 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center" aria-hidden="true">
+                  <Icon size={18} />
+                </span>
+                <div>
+                  <dt className="font-semibold">{term.replace(/_/g, ' ')}</dt>
+                  <dd className="text-sm text-ink-500 dark:text-ink-400">{entry.text}</dd>
+                </div>
+              </div>
+            );
+          })}
+        </dl>
       </Section>
 
       <Section title="7. Track your portfolio">
         <P>
-          <Wallet size={14} className="inline mr-1.5 text-secondary-500" />The Portfolio tab shows your cash balance, every club you hold shares in, the current value, and your gain or loss since you bought. The total at the top is cash + holdings combined.
+          <Wallet size={14} className="inline mr-1.5 text-secondary-500" />The Portfolio tab shows your cash balance and holdings across leagues, including their current value and gain or loss since you bought. The total at the top is cash + holdings combined.
         </P>
       </Section>
 
       <Section title="Tips">
         <UL>
-          <LI>Check the shares-available bar before buying \u2014 a club that's almost sold out is pricier but may keep climbing.</LI>
-          <LI>Watch the buzz index \u2014 rising buzz often precedes price moves.</LI>
-          <LI>You can't lose real money. Experiment, take risks, learn how markets move.</LI>
+          <LI>Review the share price and FXD value of player-held shares to understand current market demand.</LI>
+          <LI>Prices can move up or down as trades and minute-by-minute changes affect the market.</LI>
         </UL>
       </Section>
     </ContentPage>

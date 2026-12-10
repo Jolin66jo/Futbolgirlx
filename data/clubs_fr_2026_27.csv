@@ -1,0 +1,13 @@
+ticker,display_label,valuation_usd,final_rank,promoted
+LYON,Lyon,700000000,1,false
+PARS,Paris,850000000,2,false
+PAFC,Paris (FC),150000000,3,false
+MARS,Marseille,90000000,4,false
+NANT,Nantes,80000000,5,false
+FLEU,Fleury,75000000,6,false
+STRA,Strasbourg,70000000,7,false
+MONT,Montpellier,65000000,8,false
+HAVR,Le Havre,55000000,9,false
+TOUL,Toulouse,60000000,,true
+SMAL,Saint-Malo,50000000,,true
+LENS,Lens,60000000,12,false

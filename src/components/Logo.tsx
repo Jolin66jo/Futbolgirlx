@@ -1,4 +1,4 @@
-// futbolgirlx wordmark + badge logo.
+// Futfex wordmark + badge logo.
 import { APP_NAME } from '../config';
 
 export function LogoMark({ size = 40, className = '' }: { size?: number; className?: string }) {
@@ -25,11 +25,7 @@ export function Logo({ size = 40, showWord = true, className = '' }: { size?: nu
     <div className={`flex items-center gap-2.5 ${className}`}>
       <LogoMark size={size} />
       {showWord && (
-        <span className="font-display font-extrabold tracking-tight text-lg leading-none">
-          <span className="text-gradient">futbol</span>
-          <span className="text-ink-900 dark:text-white">girl</span>
-          <span className="text-secondary-500">x</span>
-        </span>
+        <Wordmark className="text-lg leading-none" />
       )}
     </div>
   );
@@ -37,10 +33,6 @@ export function Logo({ size = 40, showWord = true, className = '' }: { size?: nu
 
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
-    <span className={`font-display font-extrabold tracking-tight ${className}`}>
-      <span className="text-gradient">{APP_NAME.slice(0, 6)}</span>
-      <span className="text-ink-900 dark:text-white">{APP_NAME.slice(6, 10)}</span>
-      <span className="text-secondary-500">{APP_NAME.slice(10)}</span>
-    </span>
+    <span className={`font-display font-extrabold tracking-tight text-gradient ${className}`}>{APP_NAME}</span>
   );
 }

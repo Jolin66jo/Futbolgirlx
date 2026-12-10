@@ -1,22 +1,24 @@
 // Landing Home — the central hub of the app.
-// Tappable logo at the top returns to the initial splash/onboarding page.
+// The app-wide top nav gives quick access back to the home screen.
 // Feature cards jump into each major area, and the bottom nav gives full
 // page-to-page navigation. Acts as a "you are here" map of the app.
 
 import { useState } from 'react';
 import {
   Home, GitCompare, Briefcase, Info, BookOpen, ShieldAlert,
-  Trophy, ArrowRight, TrendingUp, Users, Sparkles, ChevronRight, RotateCcw,
+  Trophy, ArrowRight, TrendingUp, Users, Sparkles, ChevronRight,
 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
-import { Logo } from '../components/Logo';
 import { Flag } from '../components/Flag';
-import { BottomNav } from '../components/BottomNav';
 import { Button, Badge } from '../components/ui';
 import type { Screen } from '../types';
 import { dataService } from '../data';
 import { useEffect } from 'react';
 import type { League } from '../types';
+import { USE_SUPABASE } from '../config';
+import { useAuth } from '../state/AuthContext';
+import { computePrice } from '../lib/pricing';
+import { bidPrice } from '../lib/market';
 
 interface Feature {
   key: Screen;
@@ -27,11 +29,11 @@ interface Feature {
 }
 
 const features: Feature[] = [
-  { key: 'league-home', title: 'Leagues & Clubs', desc: 'Browse NWSL standings, club prices & trade shares', icon: Trophy, tone: 'brand' },
+  { key: 'league-home', title: 'Leagues & Clubs', desc: 'Browse club tables, details & available market data', icon: Trophy, tone: 'brand' },
   { key: 'compare', title: 'Compare Clubs', desc: 'Overlay price, squad value & position side-by-side', icon: GitCompare, tone: 'sky' },
   { key: 'portfolio', title: 'Your Portfolio', desc: 'Holdings, cash balance & gain/loss tracking', icon: Briefcase, tone: 'success' },
   { key: 'how-to-use', title: 'How to Use', desc: 'A 60-second guide to your first trade', icon: BookOpen, tone: 'warning' },
-  { key: 'about', title: 'About futbolgirlx', desc: 'What this is and why we built it', icon: Info, tone: 'accent' },
+  { key: 'about', title: 'About Futfex', desc: 'What this is and why we built it', icon: Info, tone: 'accent' },
   { key: 'disclaimer', title: 'Disclaimer', desc: 'Virtual game — not real securities', icon: ShieldAlert, tone: 'neutral' },
 ];
 
@@ -45,54 +47,42 @@ const toneClasses: Record<Feature['tone'], string> = {
 };
 
 export function LandingScreen() {
-  const { navigate, portfolio, clubs } = useApp();
+  const { navigate, portfolio, clubs, marketSpread, marketError, portfolioLoading } = useApp();
+  const { user } = useAuth();
   const [leagues, setLeagues] = useState<League[]>([]);
 
-  useEffect(() => { dataService.listLeagues().then(setLeagues); }, []);
+  const clubLeagueIds = [...new Set(clubs.map((club) => club.leagueId))].sort().join(',');
+  useEffect(() => {
+    const availableLeagueIds = clubLeagueIds.split(',').filter(Boolean);
+    void dataService.listLeagues(availableLeagueIds).then(setLeagues);
+  }, [clubLeagueIds]);
 
   const liveLeagues = leagues.filter((l) => l.active);
-  const soonLeagues = leagues.filter((l) => !l.active);
-  const totalValue = portfolio.cash + portfolio.holdings.reduce((s, h) => {
-    const e = h.kind === 'club' ? clubs.find((c) => c.id === h.refId) : undefined;
-    return s + (e ? e.basePrice * h.shares : 0);
-  }, 0);
+  const browseableLeagues = leagues.filter((l) => !l.active && l.browseable);
+  const soonLeagues = leagues.filter((l) => !l.active && !l.browseable);
+  const canShowPortfolio = !USE_SUPABASE || Boolean(user);
+  const totalValue = canShowPortfolio && !portfolioLoading && (!USE_SUPABASE || marketSpread !== null)
+    ? portfolio.cash + portfolio.holdings.reduce((sum, holding) => {
+      const club = holding.kind === 'club' ? clubs.find((entry) => entry.id === holding.refId) : undefined;
+      const bid = club ? (USE_SUPABASE ? computePrice(club) * (1 - marketSpread! / 2) : bidPrice(club)) : 0;
+      return sum + bid * holding.shares;
+    }, 0)
+    : null;
 
   return (
     <div className="min-h-screen bg-ink-50 dark:bg-ink-950 pb-20">
-      {/* === Top bar with tappable logo -> initial splash page === */}
-      <header className="sticky top-0 z-30 bg-white/90 dark:bg-ink-950/90 backdrop-blur-lg border-b border-ink-200/70 dark:border-ink-800 safe-top">
-        <div className="px-4 h-16 flex items-center justify-between">
-          <button
-            onClick={() => navigate('splash')}
-            className="tap tap-scale flex items-center gap-2.5"
-            aria-label="Go to start page"
-          >
-            <Logo size={34} />
-          </button>
-          <button
-            onClick={() => navigate('splash')}
-            className="tap tap-scale inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 dark:text-ink-400 hover:text-primary-600 dark:hover:text-primary-400 px-2.5 py-1.5 rounded-lg hover:bg-ink-100 dark:hover:bg-ink-800"
-            aria-label="Return to start"
-          >
-            <RotateCcw size={13} /> Start
-          </button>
-        </div>
-      </header>
-
       <div className="px-4 pt-5 space-y-5">
         {/* === Hero welcome === */}
         <section className="rounded-3xl p-5 bg-grad-brand text-white relative overflow-hidden shadow-card-lg">
           <div className="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-white/10 blur-2xl" />
           <div className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full bg-secondary-400/20 blur-2xl" />
-          <div className="relative">
-            <p className="text-xs text-white/80 uppercase tracking-wider font-semibold">Welcome back to</p>
-            <h1 className="font-display font-extrabold text-3xl mt-0.5">
-              futbol<span className="text-white/90">girl</span><span className="text-secondary-200">x</span>
-            </h1>
-            <p className="text-sm text-white/90 mt-1.5 max-w-[16rem]">
-              Trade shares in women's football clubs. Buy. Sell. Ride the scarcity.
+          <div className="relative text-center">
+            <h1 className="font-display font-extrabold text-3xl">futfex</h1>
+            <p className="text-xs text-white/80 tracking-wide font-medium mt-0.5">female football exchange</p>
+            <p className="text-sm text-white/90 mt-2.5 max-w-[16rem] mx-auto">
+              Trade virtual shares in women's football clubs. See demand move the market.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
               <Button
                 size="sm"
                 variant="secondary"
@@ -124,8 +114,18 @@ export function LandingScreen() {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-[11px] text-ink-400 uppercase font-semibold tracking-wide">Portfolio value</p>
-            <p className="font-display font-extrabold text-xl tabular leading-tight">${totalValue.toFixed(2)}</p>
-            <p className="text-[11px] text-ink-400">{portfolio.holdings.length} holdings · ${portfolio.cash.toFixed(0)} cash</p>
+            <p className="font-display font-extrabold text-xl tabular leading-tight">
+              {totalValue === null
+                ? !canShowPortfolio ? 'Sign in to view' : marketError ?? 'Loading portfolio…'
+                : `$${totalValue.toFixed(2)}`}
+            </p>
+            <p className="text-[11px] text-ink-400">
+              {!canShowPortfolio
+                ? 'Your balance and holdings are private'
+                : portfolioLoading || (USE_SUPABASE && marketSpread === null)
+                  ? 'Loading your private portfolio…'
+                  : `${portfolio.holdings.length} holdings · $${portfolio.cash.toFixed(0)} cash`}
+            </p>
           </div>
           <ChevronRight size={18} className="text-ink-300" />
         </button>
@@ -137,15 +137,18 @@ export function LandingScreen() {
             <button onClick={() => navigate('league-home')} className="tap text-xs font-semibold text-primary-600 dark:text-primary-400">View all ›</button>
           </div>
           <div className="flex gap-2.5 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1">
-            {liveLeagues.map((l) => (
+            {[...liveLeagues, ...browseableLeagues].map((l) => (
               <button
                 key={l.id}
                 onClick={() => navigate('league-home', { leagueId: l.id })}
+                aria-label={`Browse ${l.name}`}
                 className="tap tap-scale card p-3 min-w-[140px] flex flex-col gap-2 hover:border-primary-300 dark:hover:border-primary-700"
               >
                 <div className="flex items-center gap-2">
                   <Flag code={l.countryCode} size={28} />
-                  <Badge tone="success">Live</Badge>
+                  <Badge tone={l.active ? 'success' : 'neutral'}>
+                    {l.seasonStatus === 'live' || l.id === 'damallsvenskan' ? 'Live' : l.active ? '2027 market' : '2027 roster'}
+                  </Badge>
                 </div>
                 <div>
                   <p className="font-semibold text-sm leading-tight">{l.shortName}</p>
@@ -153,7 +156,7 @@ export function LandingScreen() {
                 </div>
               </button>
             ))}
-            {soonLeagues.slice(0, 5).map((l) => (
+            {soonLeagues.map((l) => (
               <div key={l.id} className="card p-3 min-w-[140px] flex flex-col gap-2 opacity-60">
                 <div className="flex items-center gap-2">
                   <Flag code={l.countryCode} size={28} />
@@ -198,16 +201,14 @@ export function LandingScreen() {
         {/* === Stats strip === */}
         <section className="grid grid-cols-3 gap-2.5">
           <StatPill icon={Users} label="Clubs" value={String(clubs.length)} />
-          <StatPill icon={Sparkles} label="Live leagues" value={String(liveLeagues.length)} />
+          <StatPill icon={Sparkles} label="Open markets" value={String(liveLeagues.length)} />
           <StatPill icon={Trophy} label="Coming soon" value={String(soonLeagues.length)} />
         </section>
 
         <p className="text-[11px] text-ink-400 text-center pt-1">
-          Tap the logo at the top anytime to return to the start page.
+          Tap the Futfex brand at the top anytime to return home.
         </p>
       </div>
-
-      <BottomNav />
     </div>
   );
 }

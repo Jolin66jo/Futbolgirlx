@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-futbolgirlx — Historical data backfill (Prompt 11).
+Futfex — Historical data backfill (Prompt 11).
 
 Pulls historical NWSL club data from two sources and normalizes it into a single
 `club_value_history`-style schema, recording the `source` (API vs Wikipedia) on

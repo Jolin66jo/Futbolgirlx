@@ -23,13 +23,14 @@ export function SplashScreen() {
           </div>
         </div>
         <h1 className="mt-8 font-display font-extrabold text-5xl tracking-tight drop-shadow-sm">
-          futbol<span className="text-white/90">girl</span><span className="text-secondary-200">x</span>
+          futfex
         </h1>
+        <p className="mt-1 text-sm text-white/75 font-medium tracking-wide">female football exchange</p>
         <p className="mt-3 text-lg text-white/90 font-medium max-w-xs">
-          Trade shares in women's football clubs.
+          Trade virtual shares in women's football clubs.
         </p>
         <p className="mt-1 text-sm text-white/70 max-w-xs">
-          Buy. Sell. Ride the scarcity.
+          Buy. Sell. See demand move the market.
         </p>
       </div>
 

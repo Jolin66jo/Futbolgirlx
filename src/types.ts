@@ -1,15 +1,16 @@
-// Shared domain types for futbolgirlx.
+// Shared domain types for Futfex.
 // Clubs AND players are both tradable entities (Prompts 9-10).
 
 export type LeagueId =
   | 'nwsl' | 'wsl' | 'uwcl' | 'liga-mx-femenil' | 'nwsl2'
-  | 'damallsvenskan' | 'serie-a-fem' | 'liga-bpi' | 'liga-f' | 'usl-w' | 'nsl';
+  | 'damallsvenskan' | 'serie-a-fem' | 'liga-bpi' | 'liga-f' | 'premiere-ligue' | 'brasil'
+  | 'a-league-women' | 'usl-w' | 'nsl';
 
 /** ISO 3166-1 alpha-2 country code, used to render flags. */
-export type CountryCode = 'us' | 'gb' | 'mx' | 'se' | 'it' | 'pt' | 'es' | 'ca' | 'eu';
+export type CountryCode = 'us' | 'gb' | 'mx' | 'se' | 'it' | 'pt' | 'es' | 'fr' | 'br' | 'au' | 'ca' | 'eu';
 
 /** Whether a league's most recent season is still in progress. */
-export type SeasonStatus = 'live' | 'finished';
+export type SeasonStatus = 'live' | 'finished' | 'upcoming';
 
 export interface League {
   id: LeagueId;
@@ -18,6 +19,7 @@ export interface League {
   country: string;
   countryCode: CountryCode;
   active: boolean;
+  browseable?: boolean;
   seasonStatus: SeasonStatus;
   blurb: string;
   accent: string; // hex
@@ -60,8 +62,13 @@ export interface Tradable {
   brandColor: string;
   brandColor2: string;
   basePrice: number;
+  initialPrice: number;
+  anchorPrice: number;
+  currentPrice?: number;
   totalShares: number;
   sharesAvailable: number;
+  sharesHeld?: number;
+  baseAnchorPrice?: number;
   performanceScore: number; // 0..1
   priceHistory: PricePoint[];
   buzz: number; // 0..100
@@ -69,14 +76,27 @@ export interface Tradable {
 
 export interface Club extends Tradable {
   kind: 'club';
+  displayName: string;
   leagueId: LeagueId;
   city: string;
+  cityPopulation?: number | null;
+  stadiumCityPopulation?: number | null;
+  valuationUsd?: number;
+  valuationSource?: 'Forbes 2026' | 'Futfex valuation';
+  firstSeason?: number | null;
+  finalRank?: number | null;
+  data?: Record<string, unknown>;
   // real-world info (sourced from Wikipedia / club pages)
-  stadium: string;
-  stadiumCapacity: number;
-  stadiumAddress: string;
-  foundedYear: number;
-  avgAttendance: number; // most recent season
+  stadium: string | null;
+  stadiumCapacity: number | null;
+  stadiumCapacityLabel?: string;
+  stadiumAddress: string | null;
+  alternateStadiums?: string[];
+  secondaryStadiums?: string[];
+  sponsor: string;
+  foundedYear: number | null;
+  avgAttendance: number | null; // most recent season
+  statusNote: string | null;
   // standings
   played: number;
   wins: number;
@@ -120,6 +140,36 @@ export interface Portfolio {
 }
 
 export type TradeSide = 'buy' | 'sell';
+export type UiMode = 'simple' | 'advanced';
+
+export interface TradeRecord {
+  id: number;
+  club_id: string;
+  side: TradeSide;
+  qty: number;
+  price: number;
+  total: number;
+  created_at: string;
+}
+
+export type PriceOrderType = 'limit_buy' | 'limit_sell' | 'stop_loss';
+export type PriceOrderStatus = 'open' | 'processing' | 'filled' | 'cancelled' | 'failed';
+
+export interface PriceOrderRecord {
+  id: number;
+  user_id: string;
+  club_id: string;
+  order_type: PriceOrderType;
+  quantity: number;
+  trigger_price: number;
+  status: PriceOrderStatus;
+  filled_price: number | null;
+  executed_trade_id: number | null;
+  failure_reason: string | null;
+  created_at: string;
+  updated_at: string;
+  filled_at: string | null;
+}
 
 export interface TradeResult {
   ok: boolean;
@@ -174,6 +224,11 @@ export type Screen =
   | 'player-profile'
   | 'compare'
   | 'portfolio'
+  | 'profile'
+  | 'admin-dashboard'
+  | 'stream'
+  | 'feature-store'
+  | 'auth'
   | 'about'
   | 'how-to-use'
   | 'disclaimer';
@@ -196,8 +251,13 @@ export function asTradable(e: Club | Player): Tradable {
     brandColor: e.brandColor,
     brandColor2: e.brandColor2,
     basePrice: e.basePrice,
+    initialPrice: e.initialPrice,
+    anchorPrice: e.anchorPrice,
+    currentPrice: e.currentPrice,
     totalShares: e.totalShares,
     sharesAvailable: e.sharesAvailable,
+    sharesHeld: e.sharesHeld,
+    baseAnchorPrice: e.baseAnchorPrice,
     performanceScore: e.performanceScore,
     priceHistory: e.priceHistory,
     buzz: e.buzz,

@@ -4,23 +4,19 @@
 // and BUY/SELL reusing the shared TradeSheet.
 
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Info, MapPin, Goal, Handshake, Clock, Grid3x3, Flame, ChevronRight } from 'lucide-react';
+import { Info, MapPin, Goal, Handshake, Clock, Grid3x3, Flame, ChevronRight } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { Shell, ScreenHeader } from '../components/Shell';
 import { PlayerAvatar } from '../components/PlayerAvatar';
 import { PriceChart } from '../components/PriceChart';
 import { ProgressShareBar } from '../components/ProgressShareBar';
-import { Button, Badge, ChangePill } from '../components/ui';
+import { Badge, ChangePill } from '../components/ui';
 import { ValuationModal } from './ValuationModal';
-import { TradeSheet } from './TradeSheet';
-import type { TradeSide } from '../types';
-import { computePrice, change24h } from '../lib/pricing';
+import { computePrice, change24h, formatPrice } from '../lib/pricing';
 
 export function PlayerProfileScreen() {
   const { selectedPlayerId, getPlayer, getClub, navigate } = useApp();
   const [valOpen, setValOpen] = useState(false);
-  const [tradeOpen, setTradeOpen] = useState(false);
-  const [tradeSide, setTradeSide] = useState<TradeSide>('buy');
 
   const player = selectedPlayerId ? getPlayer(selectedPlayerId) : undefined;
   if (!player) {
@@ -35,8 +31,6 @@ export function PlayerProfileScreen() {
   const club = getClub(player.clubId);
   const price = computePrice(player);
   const ch = change24h(player.priceHistory);
-
-  const openTrade = (side: TradeSide) => { setTradeSide(side); setTradeOpen(true); };
 
   const stats = [
     { icon: Goal, label: 'Goals', value: player.goals },
@@ -84,7 +78,7 @@ export function PlayerProfileScreen() {
           <div className="relative mt-4 flex items-end justify-between">
             <div>
               <p className="text-xs text-white/80 uppercase tracking-wide font-semibold">Share price</p>
-              <p className="font-display font-extrabold text-3xl tabular mt-0.5">${price.toFixed(2)}</p>
+              <p className="font-display font-extrabold text-3xl tabular mt-0.5">${formatPrice(price)}</p>
             </div>
             <ChangePill value={ch} className="bg-white/20 text-white" />
           </div>
@@ -134,7 +128,7 @@ export function PlayerProfileScreen() {
           </div>
           <div className="flex-1">
             <p className="font-semibold text-sm">How is this valued?</p>
-            <p className="text-xs text-ink-400">Performance, buzz & scarcity — same model as clubs</p>
+            <p className="text-xs text-ink-400">Virtual player-market pricing demo</p>
           </div>
           <span className="text-ink-400">›</span>
         </button>
@@ -151,40 +145,9 @@ export function PlayerProfileScreen() {
           <span className="font-display font-extrabold text-lg tabular">{player.buzz}</span>
         </div>
 
-        {/* holdings note */}
-        <PlayerHoldingNote playerId={player.id} />
-      </div>
-
-      {/* fixed BUY/SELL bar */}
-      <div className="fixed bottom-16 inset-x-0 z-30 px-4 pb-2">
-        <div className="mx-auto max-w-md grid grid-cols-2 gap-2.5">
-          <Button variant="success" size="lg" block leftIcon={<ArrowUp size={18} />} onClick={() => openTrade('buy')} className="shadow-card-lg">
-            Buy
-          </Button>
-          <Button variant="danger" size="lg" block leftIcon={<ArrowDown size={18} />} onClick={() => openTrade('sell')} className="shadow-card-lg">
-            Sell
-          </Button>
-        </div>
       </div>
 
       <ValuationModal open={valOpen} onClose={() => setValOpen(false)} />
-      <TradeSheet open={tradeOpen} side={tradeSide} entity={player} onClose={() => setTradeOpen(false)} />
     </Shell>
-  );
-}
-
-function PlayerHoldingNote({ playerId }: { playerId: string }) {
-  const { portfolio, navigate } = useApp();
-  const h = portfolio.holdings.find((x) => x.kind === 'player' && x.refId === playerId);
-  if (!h) return null;
-  return (
-    <div className="mt-4 card p-3.5 flex items-center justify-between">
-      <p className="text-sm">
-        You own <span className="font-bold">{h.shares} shares</span> @ avg ${h.avgBuyPrice.toFixed(2)}
-      </p>
-      <button onClick={() => navigate('portfolio')} className="tap text-xs font-semibold text-primary-600 dark:text-primary-400">
-        View portfolio ›
-      </button>
-    </div>
   );
 }

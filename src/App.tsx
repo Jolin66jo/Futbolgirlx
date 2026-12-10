@@ -13,6 +13,13 @@ import { PortfolioScreen } from './screens/PortfolioScreen';
 import { AboutScreen } from './screens/AboutScreen';
 import { HowToUseScreen } from './screens/HowToUseScreen';
 import { DisclaimerScreen } from './screens/DisclaimerScreen';
+import { AuthScreen } from './screens/AuthScreen';
+import { AuthProvider } from './state/AuthContext';
+import { ProfileScreen } from './screens/ProfileScreen';
+import { FeatureStoreScreen } from './screens/FeatureStoreScreen';
+import { StreamScreen } from './screens/StreamScreen';
+import { AdminDashboardScreen } from './screens/AdminDashboardScreen';
+import { LogoMark, Wordmark } from './components/Logo';
 
 function Router() {
   const { screen } = useApp();
@@ -27,6 +34,11 @@ function Router() {
     case 'player-profile': return <PlayerProfileScreen />;
     case 'compare': return <CompareScreen />;
     case 'portfolio': return <PortfolioScreen />;
+    case 'profile': return <ProfileScreen />;
+    case 'admin-dashboard': return <AdminDashboardScreen />;
+    case 'stream': return <StreamScreen />;
+    case 'feature-store': return <FeatureStoreScreen />;
+    case 'auth': return <AuthScreen />;
     case 'about': return <AboutScreen />;
     case 'how-to-use': return <HowToUseScreen />;
     case 'disclaimer': return <DisclaimerScreen />;
@@ -35,12 +47,24 @@ function Router() {
 }
 
 function Chrome() {
-  const { screen } = useApp();
-  const chromeless = screen === 'splash' || screen === 'walkthrough' || screen === 'choose-league';
+  const { screen, navigate } = useApp();
   return (
     <>
+      <header className="sticky top-0 z-30 bg-white/90 dark:bg-ink-950/90 backdrop-blur-lg border-b border-ink-200/70 dark:border-ink-800 safe-top">
+        <button
+          onClick={() => navigate('landing')}
+          className="tap tap-scale mx-auto flex min-h-14 flex-col items-center justify-center"
+          aria-label="Go to Futfex home"
+        >
+          <span className="flex items-center gap-2">
+            <LogoMark size={22} />
+            <Wordmark className="text-lg leading-none" />
+          </span>
+          <span className="mt-0.5 text-[10px] font-medium tracking-wide text-ink-500 dark:text-ink-400">female football exchange</span>
+        </button>
+      </header>
       <Router />
-      {!chromeless && <BottomNav />}
+      {screen !== 'splash' && screen !== 'walkthrough' && screen !== 'choose-league' && <BottomNav />}
       <Toaster />
     </>
   );
@@ -48,8 +72,10 @@ function Chrome() {
 
 export default function App() {
   return (
-    <AppProvider>
-      <Chrome />
-    </AppProvider>
+    <AuthProvider>
+      <AppProvider>
+        <Chrome />
+      </AppProvider>
+    </AuthProvider>
   );
 }

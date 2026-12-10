@@ -2,41 +2,39 @@
 
 import { Shield, Sparkles, Users } from 'lucide-react';
 import { ContentPage, Section, P, UL, LI } from './ContentPage';
-import { LogoMark } from '../components/Logo';
+import { LogoMark, Wordmark } from '../components/Logo';
 
 export function AboutScreen() {
   return (
-    <ContentPage title="About" subtitle="What futbolgirlx is">
+    <ContentPage title="About" subtitle="What Futfex is">
       <div className="flex items-center gap-3 p-4 rounded-2xl bg-grad-brand-soft border border-primary-200/50 dark:border-primary-800/40">
         <LogoMark size={44} />
         <div>
-          <p className="font-display font-extrabold text-lg">
-            <span className="text-gradient">futbol</span><span className="text-ink-900 dark:text-white">girl</span><span className="text-secondary-500">x</span>
-          </p>
+          <Wordmark className="text-lg" />
           <p className="text-xs text-ink-500 dark:text-ink-400">Trade shares in women's football clubs.</p>
         </div>
       </div>
 
       <Section>
         <P>
-          <strong>futbolgirlx</strong> is a market-style app that lets you buy and sell virtual "shares" in women's football clubs \u2014 starting with the NWSL. We turn the things fans already argue about \u2014 who's hot, who's struggling, who's got the loudest fan base \u2014 into a live, tradable market.
+          <strong>Futfex</strong> is a market-style game that lets you buy and sell virtual "shares" in women's football clubs \u2014 starting with the NWSL. A club's valuation, final regular-season position, and player-held shares shape its price.
         </P>
         <P>
-          It's a game, not a brokerage account. You start with a virtual cash balance, you build a portfolio of clubs you believe in, and you watch their prices move with results, buzz, and scarcity. No real money changes hands.
+          Trading uses virtual shares and virtual currency. Optional GBP-priced game features are listed in the Feature Store, but checkout is not active yet. Game currency and features cannot be withdrawn or exchanged for cash.
         </P>
       </Section>
 
       <Section title="Why we built it">
         <P>
-          Women's football is one of the fastest-growing sports on the planet, and its fans are deeply engaged \u2014 but there's no fun, accessible way to "put your money where your mouth is" without real financial risk. futbolgirlx fills that gap.
+          Women's football fans are deeply engaged, and Futfex offers a playful way to compare clubs in a virtual market without real-money trading.
         </P>
       </Section>
 
       <Section title="What makes it different">
         <UL>
-          <LI><Sparkles size={15} className="inline mr-1.5 text-primary-500" />Prices move on <strong>performance + fan buzz + scarcity</strong>, not just wins and losses.</LI>
-          <LI><Users size={15} className="inline mr-1.5 text-secondary-500" />Limited shares per club mean buying moves the price \u2014 you're trading against other fans' demand.</LI>
-          <LI><Shield size={15} className="inline mr-1.5 text-success-500" />100% virtual. No real money, no wallet, no risk \u2014 just the thrill of the market.</LI>
+          <LI><Sparkles size={15} className="inline mr-1.5 text-primary-500" />Final regular-season position sets a club's base price level; playoffs do not count.</LI>
+          <LI><Users size={15} className="inline mr-1.5 text-secondary-500" />The number of shares players hold raises or lowers the club's long-run price level.</LI>
+          <LI><Shield size={15} className="inline mr-1.5 text-success-500" />Trades move prices straight away, while small random moves happen each minute.</LI>
         </UL>
       </Section>
 

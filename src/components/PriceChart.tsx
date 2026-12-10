@@ -3,6 +3,7 @@
 // min/max labels, a hoverable last-point dot, and a soft grid.
 
 import { useMemo, useState } from 'react';
+import { formatPrice } from '../lib/pricing';
 import type { PricePoint } from '../types';
 
 export function PriceChart({
@@ -84,9 +85,9 @@ export function PriceChart({
         {!hoverPt && <circle cx={coords[coords.length - 1][0]} cy={coords[coords.length - 1][1]} r="4" fill={color} stroke="#fff" strokeWidth="2" />}
       </svg>
       <div className="flex items-center justify-between text-[11px] text-ink-400 mt-1 px-1 tabular">
-        <span>low ${min.toFixed(2)}</span>
-        <span className="font-semibold text-ink-600 dark:text-ink-300">${hoverPrice.toFixed(2)}</span>
-        <span>high ${max.toFixed(2)}</span>
+        <span>low ${formatPrice(min)}</span>
+        <span className="font-semibold text-ink-600 dark:text-ink-300">${formatPrice(hoverPrice)}</span>
+        <span>high ${formatPrice(max)}</span>
       </div>
     </div>
   );

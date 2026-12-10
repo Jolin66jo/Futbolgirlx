@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { ArrowRight, ArrowLeft, Store, TrendingUp, Flame } from 'lucide-react';
 import { useApp } from '../state/AppContext';
+import { NWSL_CLUBS_BY_ID } from '../data/nwslData';
 import { Button } from '../components/ui';
 
 interface Slide {
@@ -100,11 +101,14 @@ export function WalkthroughScreen() {
 // --- slide visuals ----------------------------------------------------------
 
 function BrowseVisual() {
-  const rows = [
-    { abbr: 'POR', c1: '#e11d48', c2: '#1e293b', name: 'Thorns', price: '$88.40', up: true },
-    { abbr: 'KC', c1: '#0ea5e9', c2: '#ec4899', name: 'Current', price: '$76.10', up: true },
-    { abbr: 'GTH', c1: '#0f172a', c2: '#ec4899', name: 'Gotham', price: '$72.30', up: false },
-  ];
+  const rows = ['POR', 'KC', 'NYNJ'].map((id) => NWSL_CLUBS_BY_ID[id]).filter(Boolean).map((club, index) => ({
+    abbr: club.abbr,
+    c1: club.brandColor,
+    c2: club.brandColor2,
+    name: club.displayName,
+    price: ['$88.40', '$76.10', '$72.30'][index],
+    up: index !== 2,
+  }));
   return (
     <div className="w-full max-w-xs space-y-2">
       {rows.map((r, idx) => (
@@ -120,12 +124,13 @@ function BrowseVisual() {
 }
 
 function BuySellVisual() {
+  const bay = NWSL_CLUBS_BY_ID.BAY;
   return (
     <div className="relative w-full max-w-xs">
       <div className="card p-4 animate-scale-in">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs text-ink-400">Buy shares in</span>
-          <span className="font-semibold text-sm">Bay FC</span>
+          <span className="font-semibold text-sm">{bay.abbr} · {bay.displayName}</span>
         </div>
         <div className="rounded-xl bg-ink-100 dark:bg-ink-800 p-3 text-center">
           <p className="text-3xl font-display font-extrabold tabular text-primary-600">$250</p>

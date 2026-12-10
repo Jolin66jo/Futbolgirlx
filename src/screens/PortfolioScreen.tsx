@@ -2,15 +2,19 @@
 // value + gain/loss, and total portfolio value at the top.
 // Generalized in Prompt 10 to show both kinds of holdings.
 
+import { useState } from 'react';
 import { Wallet, TrendingUp, TrendingDown, ArrowRight, User } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { Shell, ScreenHeader } from '../components/Shell';
 import { ClubLogo } from '../components/ClubLogo';
 import { PlayerAvatar } from '../components/PlayerAvatar';
-import { Button, Badge, ChangePill } from '../components/ui';
+import { Button, Badge, ChangePill, InfoTip } from '../components/ui';
 import { FooterNav } from '../components/BottomNav';
-import { computePrice } from '../lib/pricing';
+import { bidPrice } from '../lib/market';
+import { computePrice, formatPrice } from '../lib/pricing';
 import type { Club, Holding, Player } from '../types';
+import { USE_SUPABASE } from '../config';
+import { useAuth } from '../state/AuthContext';
 
 interface Row {
   h: Holding;
@@ -30,25 +34,84 @@ interface Row {
 }
 
 export function PortfolioScreen() {
-  const { portfolio, getClub, getPlayer, navigate } = useApp();
+  const { portfolio, getClub, getPlayer, navigate, marketSpread, trades, portfolioLoading, portfolioError, refreshPortfolio, marketError, uiMode } = useApp();
+  const { user } = useAuth();
+  const [sortBy, setSortBy] = useState<'value' | 'cost' | 'gain' | 'name'>('value');
 
-  const rows: Row[] = portfolio.holdings.map((h) => {
+  if (USE_SUPABASE && !user) {
+    return (
+      <Shell>
+        <ScreenHeader title="Portfolio" subtitle="Your holdings & cash" />
+        <div className="px-4 pt-6 pb-24">
+          <div className="card p-6 text-center">
+            <Wallet size={28} className="mx-auto text-primary-500 mb-3" />
+            <p className="font-display font-bold text-lg">Sign in to view your portfolio</p>
+            <p className="text-sm text-ink-500 dark:text-ink-400 mt-1 mb-5">Your cash balance and holdings are private to your account.</p>
+            <Button block onClick={() => navigate('auth')}>Sign in or create account</Button>
+          </div>
+          <FooterNav />
+        </div>
+      </Shell>
+    );
+  }
+
+  if (USE_SUPABASE && portfolioLoading) {
+    return (
+      <Shell>
+        <ScreenHeader title="Portfolio" subtitle="Your holdings & cash" />
+        <p className="p-8 text-center text-sm text-ink-400">Loading your portfolio…</p>
+      </Shell>
+    );
+  }
+
+  if (USE_SUPABASE && marketSpread === null) {
+    return (
+      <Shell>
+        <ScreenHeader title="Portfolio" subtitle="Your holdings & cash" />
+        <p role={marketError ? 'alert' : 'status'} className={`p-8 text-center text-sm ${marketError ? 'text-error-600' : 'text-ink-400'}`}>
+          {marketError ?? 'Loading market pricing…'}
+        </p>
+      </Shell>
+    );
+  }
+
+  if (USE_SUPABASE && portfolioError) {
+    return (
+      <Shell>
+        <ScreenHeader title="Portfolio" subtitle="Your holdings & cash" />
+        <div className="p-8 text-center">
+          <p role="alert" className="text-sm text-error-600">{portfolioError}</p>
+          <Button size="sm" className="mt-4" onClick={() => void refreshPortfolio()}>Retry</Button>
+        </div>
+      </Shell>
+    );
+  }
+
+  const rows: Row[] = portfolio.holdings.filter((h) => h.kind === 'club').map((h) => {
     if (h.kind === 'club') {
       const club = getClub(h.refId);
       if (!club) return null as unknown as Row;
-      const cur = computePrice(club);
+      const cur = USE_SUPABASE
+        ? computePrice(club) * (1 - marketSpread! / 2)
+        : bidPrice(club);
       const value = cur * h.shares;
       const cost = h.avgBuyPrice * h.shares;
-      return { h, club, name: club.shortName, abbr: club.abbr, c1: club.brandColor, c2: club.brandColor2, cur, value, cost, gain: value - cost, gainPct: cost > 0 ? ((value - cost) / cost) * 100 : 0, kind: 'club', refId: h.refId };
+      return { h, club, name: club.abbr, abbr: club.abbr, c1: club.brandColor, c2: club.brandColor2, cur, value, cost, gain: value - cost, gainPct: cost > 0 ? ((value - cost) / cost) * 100 : 0, kind: 'club', refId: h.refId };
     }
     const player = getPlayer(h.refId);
     if (!player) return null as unknown as Row;
-    const cur = computePrice(player);
+    const cur = bidPrice(player);
     const value = cur * h.shares;
     const cost = h.avgBuyPrice * h.shares;
     return { h, player, name: player.name, abbr: player.abbr, c1: player.brandColor, c2: player.brandColor2, cur, value, cost, gain: value - cost, gainPct: cost > 0 ? ((value - cost) / cost) * 100 : 0, kind: 'player', refId: h.refId };
   }).filter(Boolean) as Row[];
 
+  const visibleRows = uiMode === 'advanced'
+    ? [...rows].sort((a, b) => {
+      if (sortBy === 'name') return a.name.localeCompare(b.name);
+      return b[sortBy].valueOf() - a[sortBy].valueOf();
+    })
+    : rows;
   const holdingsValue = rows.reduce((s, r) => s + r.value, 0);
   const totalCost = rows.reduce((s, r) => s + r.cost, 0);
   const totalValue = portfolio.cash + holdingsValue;
@@ -57,7 +120,7 @@ export function PortfolioScreen() {
   const up = totalGain >= 0;
 
   const clubCount = rows.filter((r) => r.kind === 'club').length;
-  const playerCount = rows.filter((r) => r.kind === 'player').length;
+  const playerCount = 0;
 
   return (
     <Shell>
@@ -96,7 +159,24 @@ export function PortfolioScreen() {
         <h2 className="font-display font-bold text-sm mt-5 mb-2.5 flex items-center gap-2">
           <Wallet size={15} className="text-ink-400" /> Your holdings
           <span className="text-ink-400 font-normal">({rows.length})</span>
+          {uiMode === 'advanced' && <InfoTip id="cost_basis" />}
         </h2>
+        {uiMode === 'advanced' && rows.length > 0 && (
+          <div className="mb-3 flex items-center justify-between gap-3 text-xs text-ink-500 dark:text-ink-400">
+            <span className="flex items-center gap-1">Sort holdings <InfoTip id="advanced_mode" /></span>
+            <select
+              aria-label="Sort holdings"
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as typeof sortBy)}
+              className="min-h-11 rounded-xl bg-ink-100 px-3 font-semibold text-ink-700 dark:bg-ink-800 dark:text-ink-200"
+            >
+              <option value="value">Current value</option>
+              <option value="cost">Cost basis</option>
+              <option value="gain">Unrealised P&amp;L</option>
+              <option value="name">Name</option>
+            </select>
+          </div>
+        )}
 
         {rows.length === 0 ? (
           <div className="card p-8 text-center">
@@ -109,7 +189,7 @@ export function PortfolioScreen() {
           </div>
         ) : (
           <div className="space-y-2.5">
-            {rows.map((r) => {
+            {visibleRows.map((r) => {
               const rowUp = r.gain >= 0;
               const go = () => r.kind === 'club'
                 ? navigate('club-detail', { clubId: r.refId })
@@ -129,13 +209,18 @@ export function PortfolioScreen() {
                       <Badge tone={r.kind === 'player' ? 'sky' : 'brand'}>{r.kind}</Badge>
                       <Badge tone="neutral">{r.h.shares} sh</Badge>
                     </div>
-                    <p className="text-xs text-ink-400 tabular">avg ${r.h.avgBuyPrice.toFixed(2)} · now ${r.cur.toFixed(2)}</p>
+                    <p className="text-xs text-ink-400 tabular">avg ${formatPrice(r.h.avgBuyPrice)} · now ${formatPrice(r.cur)}</p>
                     <div className="mt-1 flex items-center gap-2">
                       <span className={`font-bold tabular text-sm ${rowUp ? 'text-success-600' : 'text-error-600'}`}>
                         {rowUp ? '+' : ''}{r.gain.toFixed(2)}
                       </span>
                       <ChangePill value={r.gainPct} />
                     </div>
+                    {uiMode === 'advanced' && (
+                      <div className="mt-1 text-[11px] text-ink-400">
+                        Cost basis {r.cost.toFixed(2)} FXD · average cost {formatPrice(r.h.avgBuyPrice)} FXD · unrealised P&amp;L {r.gain >= 0 ? '+' : ''}{r.gain.toFixed(2)} FXD
+                      </div>
+                    )}
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-ink-400">Value</p>
@@ -145,6 +230,26 @@ export function PortfolioScreen() {
               );
             })}
           </div>
+        )}
+
+        {USE_SUPABASE && trades.length > 0 && (
+          <section className="mt-6">
+            <h2 className="font-display font-bold text-sm mb-2.5">Recent activity</h2>
+            <div className="card divide-y divide-ink-100 dark:divide-ink-800">
+              {trades.map((trade) => (
+                <div key={trade.id} className="px-3.5 py-3 flex items-center justify-between gap-3 text-sm">
+                  <div>
+                    <p className="font-semibold">{trade.side === 'buy' ? 'Bought' : 'Sold'} {trade.qty} {trade.club_id}</p>
+                    <p className="text-xs text-ink-400">{new Date(trade.created_at).toLocaleString()}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-semibold tabular">${trade.total.toFixed(2)}</p>
+                    <p className="text-xs text-ink-400">@ ${formatPrice(trade.price)}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
         )}
 
         <FooterNav />

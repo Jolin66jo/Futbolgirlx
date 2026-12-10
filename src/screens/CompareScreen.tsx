@@ -9,15 +9,20 @@ import { ClubLogo } from '../components/ClubLogo';
 import { CompareOverlay } from '../components/CompareOverlay';
 import { FooterNav } from '../components/BottomNav';
 import { ChangePill } from '../components/ui';
-import { computePrice, change24h } from '../lib/pricing';
+import { computePrice, change24h, formatPrice } from '../lib/pricing';
 import { MOCK_ANALYTICS } from '../data';
+import { HIDE_OFFICIAL_CLUB_NAMES } from '../config';
 
 export function CompareScreen() {
   const { clubs, selectedClubId, navigate } = useApp();
-  const allClubs = useMemo(() => [...clubs].sort((a, b) => a.name.localeCompare(b.name)), [clubs]);
-  const [aId, setAId] = useState<string>(selectedClubId ?? allClubs[0]?.id ?? '');
+  const allClubs = useMemo(
+    () => [...clubs].sort((a, b) => a.abbr.localeCompare(b.abbr)),
+    [clubs],
+  );
+  const initialAId = allClubs.find((club) => club.id === selectedClubId)?.id ?? allClubs[0]?.id ?? '';
+  const [aId, setAId] = useState<string>(initialAId);
   const [bId, setBId] = useState<string>(() => {
-    const other = allClubs.find((c) => c.id !== (selectedClubId ?? allClubs[0]?.id));
+    const other = allClubs.find((c) => c.id !== initialAId);
     return other?.id ?? allClubs[0]?.id ?? '';
   });
   const [metric, setMetric] = useState<'price' | 'squadValue' | 'leaguePosition'>('price');
@@ -25,17 +30,11 @@ export function CompareScreen() {
 
   const a = allClubs.find((c) => c.id === aId);
   const b = allClubs.find((c) => c.id === bId);
-  if (!a || !b) return <Shell><ScreenHeader title="Compare Clubs" onBack={() => navigate('league-home')} /><div className="p-8 text-center text-ink-400">No clubs to compare.</div></Shell>;
-
-  const aPrice = computePrice(a);
-  const bPrice = computePrice(b);
-  const aCh = change24h(a.priceHistory);
-  const bCh = change24h(b.priceHistory);
-
-  const aAnalytics = MOCK_ANALYTICS[a.id];
-  const bAnalytics = MOCK_ANALYTICS[b.id];
+  const aAnalytics = a ? MOCK_ANALYTICS[a.id] : undefined;
+  const bAnalytics = b ? MOCK_ANALYTICS[b.id] : undefined;
 
   const series = useMemo(() => {
+    if (!a || !b) return [];
     if (metric === 'price') {
       return [
         { label: a.shortName, color: a.brandColor, points: a.priceHistory.map((p) => p.p) },
@@ -57,7 +56,14 @@ export function CompareScreen() {
     return [];
   }, [metric, a, b, aAnalytics, bAnalytics]);
 
-  const yFmt = metric === 'price' ? (v: number) => `$${v.toFixed(2)}` : metric === 'squadValue' ? (v: number) => `$${v.toFixed(1)}M` : (v: number) => `#${Math.round(v)}`;
+  if (!a || !b) return <Shell><ScreenHeader title="Compare Clubs" onBack={() => navigate('league-home')} /><div className="p-8 text-center text-ink-400">No clubs to compare.</div></Shell>;
+
+  const aPrice = computePrice(a);
+  const bPrice = computePrice(b);
+  const aCh = change24h(a.priceHistory);
+  const bCh = change24h(b.priceHistory);
+
+  const yFmt = metric === 'price' ? (v: number) => `$${formatPrice(v)}` : metric === 'squadValue' ? (v: number) => `$${v.toFixed(1)}M` : (v: number) => `#${Math.round(v)}`;
   const metricLabel = metric === 'price' ? 'Share price (30d)' : metric === 'squadValue' ? 'Squad value ($M)' : 'League position';
 
   const pickClub = (id: string) => {
@@ -82,7 +88,7 @@ export function CompareScreen() {
           <div className="grid grid-cols-3 text-center">
             <div>
               <p className="text-[10px] text-ink-400 uppercase font-semibold">Price</p>
-              <p className="font-display font-extrabold text-base tabular" style={{ color: a.brandColor }}>${aPrice.toFixed(2)}</p>
+              <p className="font-display font-extrabold text-base tabular" style={{ color: a.brandColor }}>${formatPrice(aPrice)}</p>
               <ChangePill value={aCh} />
             </div>
             <div className="border-x border-ink-100 dark:border-ink-800">
@@ -92,7 +98,7 @@ export function CompareScreen() {
             </div>
             <div>
               <p className="text-[10px] text-ink-400 uppercase font-semibold">Price</p>
-              <p className="font-display font-extrabold text-base tabular" style={{ color: b.brandColor2 }}>${bPrice.toFixed(2)}</p>
+              <p className="font-display font-extrabold text-base tabular" style={{ color: b.brandColor2 }}>${formatPrice(bPrice)}</p>
               <ChangePill value={bCh} />
             </div>
           </div>
@@ -134,9 +140,9 @@ export function CompareScreen() {
         {/* side-by-side facts */}
         <div className="card mt-3 overflow-hidden">
           <FactRow label="Stadium" a={a.stadium} b={b.stadium} />
-          <FactRow label="Capacity" a={a.stadiumCapacity.toLocaleString()} b={b.stadiumCapacity.toLocaleString()} />
-          <FactRow label="Avg attendance" a={a.avgAttendance.toLocaleString()} b={b.avgAttendance.toLocaleString()} />
-          <FactRow label="Founded" a={String(a.foundedYear)} b={String(b.foundedYear)} />
+          <FactRow label="Capacity" a={a.stadiumCapacity != null ? a.stadiumCapacity.toLocaleString() : 'n/a'} b={b.stadiumCapacity != null ? b.stadiumCapacity.toLocaleString() : 'n/a'} />
+          <FactRow label="Avg attendance" a={a.avgAttendance != null ? a.avgAttendance.toLocaleString() : 'n/a'} b={b.avgAttendance != null ? b.avgAttendance.toLocaleString() : 'n/a'} />
+          <FactRow label="Founded" a={a.foundedYear != null ? String(a.foundedYear) : 'n/a'} b={b.foundedYear != null ? String(b.foundedYear) : 'n/a'} />
           <FactRow label="Points" a={String(a.points)} b={String(b.points)} />
           <FactRow label="Shares left" a={`${a.sharesAvailable}/${a.totalShares}`} b={`${b.sharesAvailable}/${b.totalShares}`} last />
         </div>
@@ -180,21 +186,22 @@ export function CompareScreen() {
 
 function ClubPicker({ club, tone, color, onPick }: { club: ReturnType<typeof useApp>['clubs'][number]; tone: 'A' | 'B'; color: string; onPick: () => void }) {
   return (
-    <button onClick={onPick} className="tap tap-scale card p-3 flex flex-col items-center gap-2 hover:border-primary-300 dark:hover:border-primary-700">
+    <button aria-label={`Choose club ${tone}: ${club.abbr}`} onClick={onPick} className="tap tap-scale card p-3 flex flex-col items-center gap-2 hover:border-primary-300 dark:hover:border-primary-700">
       <span className="w-6 h-6 rounded-full text-white text-xs font-bold flex items-center justify-center" style={{ background: color }}>{tone}</span>
       <ClubLogo abbr={club.abbr} color={club.brandColor} color2={club.brandColor2} size={44} />
-      <span className="font-semibold text-sm text-center leading-tight">{club.shortName}</span>
+      <span className="font-display font-extrabold text-sm text-center leading-tight">{club.abbr}</span>
+      {!HIDE_OFFICIAL_CLUB_NAMES && <span className="text-[10px] text-ink-400 text-center">{club.displayName}</span>}
       <span className="flex items-center gap-1 text-[11px] text-ink-400"><ChevronDown size={12} /> change</span>
     </button>
   );
 }
 
-function FactRow({ label, a, b, last }: { label: string; a: string; b: string; last?: boolean }) {
+function FactRow({ label, a, b, last }: { label: string; a: string | null; b: string | null; last?: boolean }) {
   return (
     <div className={`grid grid-cols-3 items-center px-3 py-2.5 text-sm ${last ? '' : 'border-b border-ink-50 dark:border-ink-800/60'}`}>
-      <span className="text-ink-500 dark:text-ink-400 text-left truncate">{a}</span>
+      <span className="text-ink-500 dark:text-ink-400 text-left truncate">{a ?? 'n/a'}</span>
       <span className="text-[11px] text-ink-400 uppercase font-semibold text-center">{label}</span>
-      <span className="text-ink-700 dark:text-ink-200 text-right truncate">{b}</span>
+      <span className="text-ink-700 dark:text-ink-200 text-right truncate">{b ?? 'n/a'}</span>
     </div>
   );
 }
@@ -202,5 +209,5 @@ function FactRow({ label, a, b, last }: { label: string; a: string; b: string; l
 function diff(a: number, b: number): string {
   const d = a - b;
   const pct = b !== 0 ? (d / b) * 100 : 0;
-  return `${d >= 0 ? '+' : ''}${d.toFixed(2)} (${pct.toFixed(1)}%)`;
+  return `${d >= 0 ? '+' : ''}${formatPrice(d)} (${pct.toFixed(1)}%)`;
 }

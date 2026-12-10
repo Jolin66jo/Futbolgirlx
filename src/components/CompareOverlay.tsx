@@ -2,6 +2,8 @@
 // Plots two series (club A vs club B) on a shared time/value axis, financial-
 // comparison style. Generic enough to overlay any two number-series with labels.
 
+import { formatPrice } from '../lib/pricing';
+
 interface Series {
   label: string;
   color: string;
@@ -11,7 +13,7 @@ interface Series {
 export function CompareOverlay({
   series,
   height = 180,
-  yFmt = (v: number) => v.toFixed(2),
+  yFmt = formatPrice,
   className = '',
 }: {
   series: Series[];

@@ -1,0 +1,21 @@
+club,ticker,display_name,valuation_usd,final_rank,status,season_label
+São Paulo,SAOP,São Paulo,50000000,1,ranked,2026
+Corinthians,CORI,Corinthians,50000000,2,ranked,2026
+Palmeiras,PALM,Palmeiras,45000000,3,ranked,2026
+Ferroviária,FERR,Ferroviária,22000000,4,ranked,2026
+Flamengo,FLAM,Flamengo,45000000,5,ranked,2026
+Bahia,BAHI,Bahia,35000000,6,ranked,2026
+Cruzeiro,CRZR,Cruzeiro,35000000,7,ranked,2026
+Grêmio,GREM,Grêmio,30000000,8,ranked,2026
+Internacional,INTR,Internacional,35000000,9,ranked,2026
+Red Bull Bragantino,BRAG,Red Bull Bragantino,22000000,10,ranked,2026
+Fluminense,FLUM,Fluminense,30000000,11,ranked,2026
+Santos,SANT,Santos,30000000,12,ranked,2026
+Atlético Mineiro,ATMG,Atlético Mineiro,30000000,13,ranked,2026
+Mixto,MIXT,Mixto,20000000,14,ranked,2026
+Juventude,JUVE,Juventude,22000000,15,ranked,2026
+América Mineiro,AMMG,América Mineiro,20000000,16,ranked,2026
+Vasco da Gama,VASC,Vasco da Gama,25000000,,promoted,2026
+Itabirito,ITAB,Itabirito,20000000,,promoted,2026
+Minas Brasília,MINB,Minas Brasília,20000000,,promoted,2026
+Atlético Piauiense,PIAU,Atlético Piauiense,20000000,,promoted,2026

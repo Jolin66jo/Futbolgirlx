@@ -1,0 +1,17 @@
+ticker,display_label,valuation_usd,final_rank,promoted
+BARC,Barcelona,900000000,1,false
+MADR,Madrid,600000000,2,false
+SANS,San Sebastián,100000000,3,false
+TEN,Tenerife,65000000,4,false
+ATLM,Madrid (Atlético),180000000,5,false
+GRAN,Granada,70000000,6,false
+BILB,Bilbao,110000000,7,false
+SEV,Seville,85000000,8,false
+MCFF,Madrid (CFF),60000000,9,false
+BADA,Badalona,55000000,10,false
+ESPY,Barcelona (Espanyol),75000000,11,false
+CORU,A Coruña,65000000,12,false
+EIB,Eibar,55000000,13,false
+LOGR,Logroño,50000000,14,false
+VALE,Valencia,90000000,,true
+ALAV,Vitoria-Gasteiz,60000000,,true

@@ -1,7 +1,7 @@
-# Project Context: FutbolX
+# Project Context: Futfex
 
 ## 1. Core Concept & Elevator Pitch
-**FutbolX** is a fantasy sports stock market web application built with **Vite**. It allows users to buy, sell, and trade virtual shares of real-world football (soccer) clubs within a league. 
+**Futfex** is a fantasy sports stock market web application built with **Vite**. It allows users to buy, sell, and trade virtual shares of real-world football (soccer) clubs within a league.
 
 * **Real Mechanics, Virtual Currency:** The trading engine, order execution, portfolio tracking, and market analytics must feel like a real, institutional-grade financial trading platform. However, **no real money is used**. Users are granted a starting balance of virtual currency ("paper money") upon signup to trade with.
 * **Primary Engineering Focus:** Our core responsibility is accurately ingesting, processing, and displaying real-time/historical football data and market prices in a clean, responsive, and high-trust UI.

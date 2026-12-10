@@ -9,31 +9,51 @@ import { Shell, ScreenHeader } from '../components/Shell';
 import { ClubCard } from '../components/ClubCard';
 import { ClubLogo } from '../components/ClubLogo';
 import { ChangePill, Badge } from '../components/ui';
-import { computePrice, change24h } from '../lib/pricing';
+import { computePrice, change24h, formatPrice } from '../lib/pricing';
 import { FooterNav } from '../components/BottomNav';
 import { Flag } from '../components/Flag';
+import { HIDE_OFFICIAL_CLUB_NAMES } from '../config';
+import { MOCK_CLUBS_BY_ID } from '../data';
 
 export function LeagueHomeScreen() {
-  const { clubs, navigate, selectedLeagueId } = useApp();
+  const { clubs, navigate, selectedLeagueId, marketError } = useApp();
   const [league, setLeague] = useState<League | null>(null);
   const [tab, setTab] = useState<'standings' | 'market'>('standings');
   const [query, setQuery] = useState('');
   const [leagueOpen, setLeagueOpen] = useState(false);
+  const clubLeagueIds = [...new Set(clubs.map((club) => club.leagueId))].sort().join(',');
 
   useEffect(() => {
-    dataService.listLeagues().then((ls) => setLeague(ls.find((l) => l.id === selectedLeagueId) ?? ls[0] ?? null));
-  }, [selectedLeagueId]);
+    const availableLeagueIds = clubLeagueIds.split(',').filter(Boolean);
+    void dataService.listLeagues(availableLeagueIds)
+      .then((ls) => setLeague(ls.find((l) => l.id === selectedLeagueId) ?? ls[0] ?? null));
+  }, [clubLeagueIds, selectedLeagueId]);
 
   const sorted = useMemo(() => {
     const list = clubs.filter((c) => c.leagueId === selectedLeagueId);
-    return [...list].sort((a, b) => b.points - a.points || (b.goalsFor - b.goalsAgainst) - (a.goalsFor - a.goalsAgainst));
+    return [...list].sort((a, b) => {
+      if (typeof a.finalRank === 'number' && typeof b.finalRank === 'number') return a.finalRank - b.finalRank;
+      if (typeof a.finalRank === 'number') return -1;
+      if (typeof b.finalRank === 'number') return 1;
+      return a.abbr.localeCompare(b.abbr);
+    });
   }, [clubs, selectedLeagueId]);
 
   const filtered = useMemo(() => {
     if (!query.trim()) return sorted;
-    const q = query.toLowerCase();
-    return sorted.filter((c) => c.name.toLowerCase().includes(q) || c.shortName.toLowerCase().includes(q) || c.abbr.toLowerCase().includes(q) || c.city.toLowerCase().includes(q));
+    return sorted.filter((club) => matchesClubSearch(club, query));
   }, [sorted, query]);
+  const searchSuggestions = useMemo(() => {
+    if (!query.trim()) return [];
+    return clubs
+      .filter((club) => matchesClubSearch(club, query))
+      .sort((a, b) => a.abbr.localeCompare(b.abbr));
+  }, [clubs, query]);
+
+  const openSearchedClub = (club: Club) => {
+    setQuery('');
+    navigate('club-detail', { clubId: club.id, leagueId: club.leagueId });
+  };
 
   return (
     <Shell>
@@ -52,7 +72,8 @@ export function LeagueHomeScreen() {
         }
       />
 
-      {leagueOpen && <LeagueSwitcher onClose={() => setLeagueOpen(false)} />}
+      {leagueOpen && <LeagueSwitcher onClose={() => setLeagueOpen(false)} clubLeagueIds={clubLeagueIds} />}
+      {marketError && <p role="alert" className="mx-4 mt-3 rounded-xl bg-error-100 dark:bg-error-500/10 px-3 py-2 text-xs text-error-700 dark:text-error-400">{marketError}</p>}
 
       <div className="sticky top-14 z-20 bg-white/90 dark:bg-ink-950/90 backdrop-blur-lg px-4 pt-3 pb-2">
         <div className="flex gap-1 p-1 bg-ink-100 dark:bg-ink-800 rounded-xl">
@@ -74,17 +95,39 @@ export function LeagueHomeScreen() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search clubs…"
+            aria-label="Search all clubs"
+            autoComplete="off"
+            placeholder="Search all clubs by name or ticker…"
             className="w-full h-10 pl-9 pr-3 rounded-xl bg-ink-100 dark:bg-ink-800 text-sm placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-primary-400"
           />
         </div>
+
+        {searchSuggestions.length > 0 && (
+          <div className="card mb-3 p-2" aria-label="Matching clubs across leagues">
+            <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-ink-400">Matching clubs</p>
+            <div className="max-h-64 overflow-y-auto">
+              {searchSuggestions.map((club) => (
+                <button
+                  key={club.id}
+                  type="button"
+                  onClick={() => openSearchedClub(club)}
+                  aria-label={`Open ${club.abbr}, ${club.city}`}
+                  className="tap w-full rounded-lg px-2 py-2 flex items-center justify-between gap-3 text-left hover:bg-ink-100 dark:hover:bg-ink-800"
+                >
+                  <span className="font-semibold text-sm">{club.abbr}</span>
+                  <span className="truncate text-xs text-ink-400">{club.city}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {tab === 'standings' ? (
           <StandingsTable clubs={filtered} onPick={(id) => navigate('club-detail', { clubId: id })} />
         ) : (
           <div className="space-y-2.5">
             {filtered.map((c, i) => <ClubCard key={c.id} club={c} index={i} />)}
-            {filtered.length === 0 && <EmptyState />}
+            {filtered.length === 0 && <EmptyState hasSuggestions={searchSuggestions.length > 0} />}
           </div>
         )}
 
@@ -110,7 +153,7 @@ function StandingsTable({ clubs, onPick }: { clubs: Club[]; onPick: (id: string)
           </tr>
         </thead>
         <tbody>
-          {clubs.map((c, i) => {
+          {clubs.map((c) => {
             const price = computePrice(c);
             const ch = change24h(c.priceHistory);
             return (
@@ -119,20 +162,20 @@ function StandingsTable({ clubs, onPick }: { clubs: Club[]; onPick: (id: string)
                 onClick={() => onPick(c.id)}
                 className="tap tap-scale border-b border-ink-50 dark:border-ink-800/60 last:border-0 hover:bg-ink-50 dark:hover:bg-ink-800/40 cursor-pointer"
               >
-                <td className="px-3 py-2.5 tabular text-ink-400 font-bold">{i + 1}</td>
+                <td className="px-3 py-2.5 tabular text-ink-400 font-bold">{typeof c.data?.currentRank === 'number' ? c.data.currentRank : (c.finalRank ?? 'n/a')}</td>
                 <td className="px-1 py-2">
                   <div className="flex items-center gap-2">
                     <ClubLogo abbr={c.abbr} color={c.brandColor} color2={c.brandColor2} size={26} />
                     <div className="min-w-0">
-                      <p className="font-semibold text-[13px] truncate leading-tight">{c.shortName}</p>
-                      <p className="text-[10px] text-ink-400 truncate">{c.abbr}</p>
+                      <p className="font-display font-extrabold text-[13px] truncate leading-tight">{c.abbr}</p>
+                      {!HIDE_OFFICIAL_CLUB_NAMES && <p className="text-[10px] text-ink-400 truncate">{c.displayName}</p>}
                     </div>
                   </div>
                 </td>
-                <td className="text-center tabular text-ink-600 dark:text-ink-300">{c.played}</td>
-                <td className="text-center tabular text-ink-600 dark:text-ink-300 hidden xs:table-cell">{c.goalsFor - c.goalsAgainst > 0 ? '+' : ''}{c.goalsFor - c.goalsAgainst}</td>
-                <td className="text-center tabular font-bold">{c.points}</td>
-                <td className="text-right tabular font-semibold">${price.toFixed(2)}</td>
+                <td className="text-center tabular text-ink-600 dark:text-ink-300">{c.finalRank == null ? 'n/a' : c.played}</td>
+                <td className="text-center tabular text-ink-600 dark:text-ink-300 hidden xs:table-cell">{c.finalRank == null ? 'n/a' : `${c.goalsFor - c.goalsAgainst > 0 ? '+' : ''}${c.goalsFor - c.goalsAgainst}`}</td>
+                <td className="text-center tabular font-bold">{c.finalRank == null ? 'n/a' : c.points}</td>
+                <td className="text-right tabular font-semibold">${formatPrice(price)}</td>
                 <td className="pr-3 text-right"><ChangePill value={ch} /></td>
               </tr>
             );
@@ -144,10 +187,13 @@ function StandingsTable({ clubs, onPick }: { clubs: Club[]; onPick: (id: string)
   );
 }
 
-function LeagueSwitcher({ onClose }: { onClose: () => void }) {
+function LeagueSwitcher({ onClose, clubLeagueIds }: { onClose: () => void; clubLeagueIds: string }) {
   const { navigate, selectedLeagueId } = useApp();
   const [leagues, setLeagues] = useState<League[]>([]);
-  useEffect(() => { dataService.listLeagues().then(setLeagues); }, []);
+  useEffect(() => {
+    const availableLeagueIds = clubLeagueIds.split(',').filter(Boolean);
+    void dataService.listLeagues(availableLeagueIds).then(setLeagues);
+  }, [clubLeagueIds]);
   return (
     <>
       <div className="fixed inset-0 z-30" onClick={onClose} />
@@ -155,16 +201,18 @@ function LeagueSwitcher({ onClose }: { onClose: () => void }) {
         {leagues.map((l) => (
           <button
             key={l.id}
-            disabled={!l.active}
-            onClick={() => { if (l.active) { navigate('league-home', { leagueId: l.id }); onClose(); } }}
-            className={`tap tap-scale w-full flex items-center gap-3 p-2.5 rounded-xl text-left ${l.active ? 'hover:bg-ink-100 dark:hover:bg-ink-800' : 'opacity-50 cursor-not-allowed'} ${selectedLeagueId === l.id ? 'bg-ink-100 dark:bg-ink-800' : ''}`}
+            disabled={!l.active && !l.browseable}
+            onClick={() => { if (l.active || l.browseable) { navigate('league-home', { leagueId: l.id }); onClose(); } }}
+            className={`tap tap-scale w-full flex items-center gap-3 p-2.5 rounded-xl text-left ${l.active || l.browseable ? 'hover:bg-ink-100 dark:hover:bg-ink-800' : 'opacity-50 cursor-not-allowed'} ${selectedLeagueId === l.id ? 'bg-ink-100 dark:bg-ink-800' : ''}`}
           >
             <Flag code={l.countryCode} size={28} />
             <span className="flex-1 min-w-0">
               <span className="block text-sm font-semibold truncate">{l.shortName}</span>
               <span className="block text-[10px] text-ink-400 truncate">{l.country}</span>
             </span>
-            {l.active ? <Badge tone="success">Live</Badge> : <Badge tone="neutral">Soon</Badge>}
+            {l.active
+              ? <Badge tone="success">{l.seasonStatus === 'live' || l.id === 'damallsvenskan' ? 'Live' : '2027 market'}</Badge>
+              : l.browseable ? <Badge tone="neutral">2027</Badge> : <Badge tone="neutral">Soon</Badge>}
           </button>
         ))}
       </div>
@@ -172,10 +220,30 @@ function LeagueSwitcher({ onClose }: { onClose: () => void }) {
   );
 }
 
-function EmptyState() {
+function normalizeSearch(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function matchesClubSearch(club: Club, query: string): boolean {
+  const normalizedQuery = normalizeSearch(query.trim());
+  if (!normalizedQuery) return true;
+  const source = MOCK_CLUBS_BY_ID[club.id];
+  return [
+    club.id,
+    club.abbr,
+    club.shortName,
+    club.city,
+    club.displayName,
+    source?.displayName,
+  ].some((value) => typeof value === 'string' && normalizeSearch(value).includes(normalizedQuery));
+}
+
+function EmptyState({ hasSuggestions }: { hasSuggestions: boolean }) {
   return (
     <div className="card p-8 text-center">
-      <p className="text-sm text-ink-400">No clubs found.</p>
+      <p className="text-sm text-ink-400">
+        {hasSuggestions ? 'No clubs match in this league. Choose a suggestion above.' : 'No clubs match your search.'}
+      </p>
     </div>
   );
 }
